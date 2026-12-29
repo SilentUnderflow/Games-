@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Pé na Tábua</title>
+<meta name="claude:search" content="Jogo brasileiro de corrida de carrinho de rolimã em 3D de desenho animado, em português. A criança desce cinco ladeiras contra cinco rivais, desvia de buraco, lombada, galinha e cachorro caramelo, e junta tampinhas. Na oficina monta o carrinho com 3 ou 4 rodas, com ou sem freio e banco, pinta, escreve o nome e enfeita. Joga com teclado, mouse ou toque. Também conhecido como soapbox ou gravity racer.">
+<meta name="description" content="Monte seu carrinho de rolimã e desça a ladeira.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="estilo.css">
+</head><body data-tela="carrega">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-tampa"><path d="M16 1l3 2.6 3.8-1.2 1.8 3.5 4 .4.2 4 3 2.7-1.6 3.6L30.8 20l-3.3 2.2-.6 4-4 .2-2.3 3.2-3.8-1.2L13.2 30l-2.7-3-4-.2-.5-4L2.6 20.300l1-3.800-1.800-3.600 3-2.600.3-4 4-.4 1.900-3.500L14 3.600z" fill="#ffc71f" stroke="#23183f" stroke-width="2.200" stroke-linejoin="round"/><circle cx="16" cy="15.500" r="7.500" fill="#e23427" stroke="#23183f" stroke-width="2"/></g>
+<g id="i-cad" stroke="#23183f" stroke-width="2.600" stroke-linejoin="round"><path d="M9 14V10a7 7 0 0 1 14 0v4" fill="none" stroke-width="4"/><rect x="5" y="14" width="22" height="15" rx="3" fill="#ffc71f"/><path d="M16 19v5" stroke-linecap="round"/></g>
+<g id="i-taca" stroke="#23183f" stroke-width="2.400" stroke-linejoin="round"><path d="M8 7H3c0 6 3 9 7 9M24 7h5c0 6-3 9-7 9" fill="none"/><path d="M8 4h16v8c0 6-4 9-8 9s-8-3-8-9z" fill="currentColor"/><path d="M14 21h4v4h4v4H10v-4h4z" fill="currentColor"/></g>
+<g id="i-pe" stroke="#23183f" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"><path d="M10 3c5-2 9 1 9 7l-1 12c0 5-2 8-5 8s-5-3-5-8L6 11c0-4 1-7 4-8z" fill="#ff7a1a"/><path d="M12 7L8 15M12 7l5 8" fill="none" stroke="#fff8ea" stroke-width="3"/><path d="M24 8v7M28 12v9M24 20v6" fill="none"/></g>
+<g id="i-freio" stroke="#23183f" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"><path d="M11 2h10l8 8v12l-8 8H11l-8-8V10z" fill="#e23427"/><path d="M9 16h14" stroke="#fff8ea" stroke-width="5"/></g>
+<path id="i-seta" d="M21 4L8 16l13 12" fill="none" stroke="#23183f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="i-vira" fill="none" stroke="#23183f" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11L2 16l4 5M26 11l4 5-4 5M3 16h26"/></g>
+<g id="i-mola" stroke="#23183f" stroke-width="2.600"><path d="M3 24q6-12 13-12t13 12z" fill="#ffc71f" stroke-linejoin="round"/><path d="M12 13l-3 11M20 13l3 11" stroke-width="3.500"/></g>
+</defs></svg>
+<canvas id="tela" aria-label="Ladeira do jogo"></canvas>
+<div id="balao" hidden></div>
+<div id="hud">
+  <div id="lugar"><b id="h-pos">1º</b><span id="h-de">de 6</span></div>
+  <div id="tempo"><span id="h-tempo">0:00,0</span></div>
+  <div id="canto"><span id="h-tampas" class="moeda"><svg viewBox="0 0 32 32"><use href="#i-tampa"/></svg><i>0</i></span>
+    <button id="b-som" class="so" aria-label="Desligar o som"><svg viewBox="0 0 32 32" fill="none" stroke="#23183f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h5l8-7v22l-8-7H4z" fill="#ffc71f"/><path class="o" d="M21 11q4 5 0 10M25 7q7 9 0 18"/><path class="x" d="M22 12l7 8M29 12l-7 8"/></svg></button>
+    <button id="b-pausa" class="so" aria-label="Pausar"><svg viewBox="0 0 32 32"><path d="M8 5h6v22H8zM18 5h6v22h-6z" fill="#23183f"/></svg></button></div>
+  <div id="rota" aria-hidden="true"></div>
+  <div id="painelv"><div id="vel"><b id="h-vel">0</b><span>km/h</span></div><div class="medidor" id="m-graxa"><span>Graxa</span><i><em></em></i></div><div class="medidor" id="m-sola"><span>Chinelo</span><i><em></em></i></div></div>
+  <div id="aviso" role="status"></div><div id="conta" aria-live="assertive"></div>
+</div>
+<div id="toque"><div><button id="t-esq" aria-label="Virar para a esquerda"><svg viewBox="0 0 32 32"><use href="#i-seta"/></svg></button><button id="t-dir" aria-label="Virar para a direita"><svg viewBox="0 0 32 32"><use href="#i-seta" transform="rotate(180 16 16)"/></svg></button></div><div><button id="t-freio"><svg viewBox="0 0 32 32"><use href="#i-freio"/></svg>Freio</button><button id="t-emb"><svg viewBox="0 0 32 32"><use href="#i-pe"/></svg>Embalo</button></div></div>
+
+<section id="p-menu"><h1><span>Pé na</span> Tábua</h1><p>Corrida de carrinho de rolimã</p><nav><button class="forte" id="b-corre">Descer a ladeira</button><button id="b-ofi">Oficina</button><button id="b-como">Como jogar</button></nav></section>
+
+<section id="p-pistas" class="painel"><div class="caixa larga"><header><h2>Escolha a ladeira</h2><span class="moeda"><svg viewBox="0 0 32 32"><use href="#i-tampa"/></svg><i class="saldo">0</i></span></header><div id="pistas"></div><footer><button class="volta">Voltar</button></footer></div></section>
+
+<section id="p-oficina"><div id="palco" aria-label="Arraste para girar o carrinho"><button id="o-volta" class="volta so" aria-label="Voltar"><svg viewBox="0 0 32 32"><use href="#i-seta"/></svg></button><span class="moeda"><svg viewBox="0 0 32 32"><use href="#i-tampa"/></svg><i class="saldo">0</i></span><dl id="forca"></dl></div>
+  <div id="bancada"><div id="abas" role="tablist"></div><div id="ops"></div><footer id="ofi-pe"><button id="b-sorte">Sortear</button><button class="forte" id="b-pronto">Correr</button></footer></div></section>
+
+<section id="p-pausa" class="painel"><div class="caixa"><h2>Pausa</h2><button class="forte" id="b-segue">Continuar</button><button id="b-denovo2">Recomeçar</button><button id="b-sair">Sair da corrida</button></div></section>
+
+<section id="p-fim" class="painel lado"><div class="caixa"><h2 id="f-tit">Primeiro lugar!</h2><ol id="f-lista"></ol><dl id="f-dados"></dl><p id="f-novo"></p><footer><button id="b-denovo">De novo</button><button id="b-ofi3">Oficina</button><button class="forte" id="b-prox">Próxima ladeira</button></footer></div></section>
+
+<section id="p-como" class="painel"><div class="caixa larga"><h2>Como jogar</h2><ul id="como">
+<li><svg viewBox="0 0 32 32"><use href="#i-vira"/></svg><div><b>Virar</b><span>Setas ou A e D. Na curva fechada o rolimã solta faísca e enche a graxa.</span></div></li>
+<li><svg viewBox="0 0 32 32"><use href="#i-pe"/></svg><div><b>Embalo</b><span>Espaço. Devagar, você rema com o pé. Rápido, gasta a graxa e dispara.</span></div></li>
+<li><svg viewBox="0 0 32 32"><use href="#i-freio"/></svg><div><b>Freio</b><span>Seta para baixo ou S. Sem freio no carrinho, quem freia é o chinelo, e a sola acaba.</span></div></li>
+<li><svg viewBox="0 0 32 32"><use href="#i-mola"/></svg><div><b>Lombada e rampa</b><span>Voo longo dá graxa. Aterrisse reto: torto ou sem banco, o tombo é fácil.</span></div></li>
+<li><svg viewBox="0 0 32 32"><use href="#i-tampa"/></svg><div><b>Tampinhas</b><span>Junte na rua e ganhe na chegada. Elas compram peças na oficina.</span></div></li>
+<li><svg viewBox="0 0 32 32" style="color:#ffc71f"><use href="#i-taca"/></svg><div><b>Próxima ladeira</b><span>Chegue entre os três primeiros para abrir a seguinte.</span></div></li>
+</ul><p>No celular, use os botões da tela. No mouse, clique na rua: o carrinho segue o ponteiro, o botão esquerdo é o embalo e o direito é o freio.</p><footer><button class="forte volta">Entendi</button></footer></div></section>
+<div id="carregando">Descendo a caixa de ferramentas...</div>
+<script src="nucleo.js"></script><script src="dados.js"></script><script src="som.js"></script><script src="modelos.js"></script><script src="pista.js"></script><script src="corrida.js"></script><script src="jogo.js"></script>
+</body></html>
