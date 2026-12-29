@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Três na Feira</title>
+<meta name="claude:search" content="Jogo de combinar três frutas brasileiras em uma feira livre: caju, açaí, maracujá, goiaba, manga e jabuticaba. O jogador troca peças vizinhas, cria frutas especiais e passa por 40 fases com metas, jogadas contadas e estrelas. Visual vetorial colorido com toldo listrado e placas amarelas. Também chamado de match-3 ou quebra-cabeça de combinar.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<main id="inicio" class="tela">
+  <div class="toldo"></div>
+  <div class="placa grande">
+    <h1>Três na Feira</h1>
+    <p>Junte três frutas iguais e limpe a banca antes que a feira acabe.</p>
+    <button id="btJogar" class="bt">Jogar</button>
+    <div class="linha">
+      <button id="btAjuda" class="bt fino">Como jogar</button>
+      <button class="bt fino redondo js-som" aria-label="Som"></button>
+    </div>
+  </div>
+  <div id="banca" aria-hidden="true"></div>
+</main>
+
+<main id="mapa" class="tela" hidden>
+  <header class="topo">
+    <button class="bt fino redondo js-inicio" aria-label="Voltar ao início"></button>
+    <h2>Mapa da feira</h2>
+    <span id="totalEstrelas"></span>
+    <button class="bt fino redondo js-som" aria-label="Som"></button>
+  </header>
+  <div id="trilha"></div>
+</main>
+
+<main id="jogo" class="tela" hidden>
+  <aside id="painel" class="placa">
+    <div class="jogadas"><b id="numJogadas">0</b><span>jogadas</span></div>
+    <ul id="metas" aria-label="Metas da fase"></ul>
+    <div class="placar">
+      <span id="nomeFase"></span><b id="numPontos">0</b>
+      <div id="barra"><i></i></div>
+    </div>
+  </aside>
+  <div id="area"><canvas id="tabuleiro" tabindex="0" aria-label="Tabuleiro. Use as setas para andar, Enter para escolher a fruta e uma seta para trocar."></canvas><div id="grito" aria-live="polite"></div></div>
+  <nav id="controles">
+    <button class="bt fino redondo" id="btPausa" aria-label="Pausar"></button>
+    <button class="bt fino" id="btDica"></button>
+    <button class="bt fino redondo js-som" aria-label="Som"></button>
+  </nav>
+</main>
+
+<div id="fundoJanela" hidden><div id="janela" class="placa" role="dialog" aria-modal="true" aria-labelledby="janelaTitulo" tabindex="-1"></div></div>
+
+<script src="motor.js"></script>
+<script src="fases.js"></script>
+<script src="frutas.js"></script>
+<script src="som.js"></script>
+<script src="mapa.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jogai.com.br — Jogos grátis no navegador</title>
+<meta name="description" content="Jogue grátis no navegador: Fusão de Elementos, Ateliê de Bonecas, Oficina de Carros, Cripta das Essências, Arara Estelar, Estufa Cheia, Três na Feira, Vila Candeia, Guará e a Lua Roubada e Sebo nas Canelas. Sem baixar nada, direto no celular ou computador.">
+<style>
+:root{
+  --fundo:#0d0b1a; --fundo2:#1b1733; --carta:#201c3d; --borda:#3a3464;
+  --texto:#f4f2fb; --fraco:#a79fd1; --acento:#ff9d3a; --acento2:#6ee7b7;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--texto);
+  background:radial-gradient(circle at 20% -10%, var(--fundo2), var(--fundo) 55%) var(--fundo);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+a{color:inherit}
+img,svg{display:block}
+.wrap{max-width:1040px;margin:auto;padding:0 18px}
+
+/* topo */
+header{padding:20px 0 6px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.3rem;letter-spacing:.2px}
+.marca .ponto{color:var(--acento)}
+header p{color:var(--fraco);margin:6px 0 0;max-width:46ch}
+
+/* anúncio topo */
+.anuncio{
+  margin:18px 0;padding:10px;border:1px dashed var(--borda);border-radius:14px;
+  text-align:center;color:var(--fraco);font-size:.82rem;background:#ffffff06;
+}
+.anuncio b{display:block;color:var(--texto);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;opacity:.6}
+/* TROCAR pelo código do Google AdSense assim que a conta for aprovada: substituir este .anuncio pelo <ins class="adsbygoogle">...</ins> e o script do AdSense no <head>. */
+
+/* grade de jogos */
+main{padding:10px 0 40px}
+h2{font-size:1.05rem;color:var(--fraco);font-weight:600;margin:28px 0 14px;text-transform:uppercase;letter-spacing:.06em}
+.sub{color:var(--fraco);font-size:.9rem;margin:-8px 0 14px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{
+  position:relative;display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid var(--borda);border-radius:20px;background:var(--carta);
+  text-decoration:none;transition:transform .15s,border-color .15s;
+}
+.card:hover,.card:focus-visible{transform:translateY(-3px);border-color:var(--acento)}
+.capa{height:150px;position:relative;overflow:hidden;background-size:cover;background-position:center}
+.capa::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#00000000 55%,#00000090)}
+.card .corpo{padding:14px 16px 18px}
+.card h3{margin:0 0 4px;font-size:1.05rem}
+.card p{margin:0;color:var(--fraco);font-size:.86rem;line-height:1.4}
+.tag{position:absolute;top:10px;right:10px;background:#00000055;color:#fff;font-size:.68rem;padding:3px 9px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase}
+
+/* capas por jogo: print real do jogo */
+.capa-fusao{background-image:url(./assets/capa-fusao.jpg)}
+.capa-bonecas{background-image:url(./assets/capa-bonecas.jpg)}
+.capa-carros{background-image:url(./assets/capa-carros.jpg)}
+.capa-cripta{background-image:url(./assets/capa-cripta.jpg)}
+.capa-arara{background-image:url(./assets/capa-arara.jpg)}
+.capa-estufa{background-image:url(./assets/capa-estufa.jpg)}
+.capa-feira{background-image:url(./assets/capa-feira.jpg)}
+.capa-vila{background-image:url(./assets/capa-vila.jpg)}
+.capa-guara{background-image:url(./assets/capa-guara.jpg)}
+.capa-sebo{background-image:url(./assets/capa-sebo.jpg)}
+
+footer{border-top:1px solid var(--borda);padding:22px 0 34px;color:var(--fraca);font-size:.82rem}
+footer .linhas{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--fraco)}
+footer a{text-decoration:underline;text-underline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="marca"><span>joga<span class="ponto">i</span></span></div>
+    <p>Jogos grátis, direto no navegador. Sem instalar nada, funciona no celular e no computador.</p>
+  </header>
+
+  <div class="anuncio" aria-hidden="true">
+    <b>Publicidade</b>
+    Espaço reservado para anúncio (banner)
+  </div>
+
+  <main>
+    <section aria-labelledby="brasil">
+      <h2 id="brasil">Jogos brasileiros</h2>
+      <p class="sub">Campainha, feira, lanchonete e cerrado: jogos com a cara do Brasil.</p>
+      <div class="grade">
+
+      <a class="card" href="./sebo-nas-canelas/index.html">
+        <div class="capa capa-sebo"></div>
+        <div class="corpo">
+          <span class="tag">Novo</span>
+          <h3>Sebo nas Canelas</h3>
+          <p>Toque a campainha, zoe o morador e saia correndo numa rua que não acaba.</p>
+        </div>
+      </a>
+
+      <a class="card" href="./guara-e-a-lua-roubada/index.html">
+        <div class="capa capa-guara"></div>
+        <div class="corpo">
+          <span class="tag">Novo</span>
+          <h3>Guará e a Lua Roubada</h3>
+          <p>Plataforma em pixel art: corra, pule e junte os cacos da lua em nove fases.</p>
+        </div>
+      </a>
+
+      <a class="card" href="./estufa-cheia/index.html">
+        <div class="capa capa-estufa"></div>
+        <div class="corpo">
+          <span class="tag">Novo</span>
+          <h3>Estufa Cheia</h3>
+          <p>Toque a lanchonete: frite pastel, asse pão de queijo e sirva antes que o cliente desista.</p>
+        </div>
+      </a>
+
+      <a class="card" href="./tres-na-feira/index.html">
+        <div class="capa capa-feira"></div>
+        <div class="corpo">
+          <span class="tag">Novo</span>
+          <h3>Três na Feira</h3>
+          <p>Junte três frutas iguais e passe pelas 40 fases da feira.</p>
+        </div>
+      </a>
+
+      <a class="card" href="./arara-estelar/index.html">
+        <div class="capa capa-arara"></div>
+        <div class="corpo">
+          <span class="tag">Novo</span>
+          <h3>Arara Estelar</h3>
+          <p>Jogo de nave em pixel art: desvie dos tiros, junte melhorias e vença quatro chefões.</p>
+        </div>
+      </a>
+
+      </div>
+    </section>
+
+    <section aria-labelledby="outros">
+      <h2 id="outros">Mais jogos</h2>
+      <div class="grade">
+
+      <a class="card" href="./fusao-de-elementos/index.html">
+        <div class="capa capa-fusao"></div>
+        <div class="corpo">
+          <h3>Fusão de Elementos</h3>
+          <p>Misture elementos e descubra novas criações. Desafio diário, modo inverso e conquistas.</p>
+        </div>
+      </a>
+
+      <a class="card" href="./atelie-de-bonecas/index.html">
+        <div class="capa capa-bonecas"></div>
+        <div class="corpo">
+          <h3>Ateliê de Bonecas</h3>
+          <p>Vista, maquie e monte looks. Arraste roupas e acessórios, salve e tire fotos.</p>
+        </div>
+      </a>
+
+      <a class="card" href="./oficina-de-carros/index.html">
+        <div class="capa capa-carros"></div>
+        <div class="corpo">
+          <h3>Oficina de Carros</h3>
+          <p>Personalize seu carro — cor, rodas, adesivos — e dirija numa pista de testes.</p>
+        </div>
+      </a>
+
+      <a class="card" href="./cripta-das-essencias/index.html">
+        <div class="capa capa-cripta"></div>
+        <div class="corpo">
+          <span class="tag">Novo</span>
+          <h3>Cripta das Essências</h3>
+          <p>Masmorra em pixel art: explore, lute e funda poderes para enfrentar sete fases.</p>
+        </div>
+      </a>
+
+      <a class="card" href="./vila-candeia/index.html">
+        <div class="capa capa-vila"></div>
+        <div class="corpo">
+          <span class="tag">Novo</span>
+          <h3>Vila Candeia</h3>
+          <p>Defesa de torres: construa, melhore e proteja a chama da vila contra os monstros.</p>
+        </div>
+      </a>
+
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="linhas">
+      <span>© jogai.com.br</span>
+      <a href="./privacidade.html">Privacidade e cookies</a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

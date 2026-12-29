@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Guará e a Lua Roubada</title>
+<meta name="claude:search" content="Jogo de plataforma em pixel art com som de 8 bits, em português. A pessoa corre, pula e mergulha com Guará, um lobo-guará de lenço vermelho, por nove fases em três cenários: cerrado, gruta e serra. Há moedas, cacos da lua escondidos, lampiões que salvam o caminho, mapa de fases e um chefão, o Carcará. Joga com teclado ou com botões de toque. Também conhecido como platformer, jogo de pular, jogo retrô.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="estilo.css"></head>
+<body data-modo="titulo">
+<main id="palco">
+  <canvas id="tela" tabindex="-1" role="img" aria-label="Tela do jogo"></canvas>
+  <div id="placar" hidden>
+    <span id="vidas" aria-label="Vidas"></span><span class="conta"><img data-ico="moeda" alt="Moedas"><b id="n-moedas">0</b></span><span id="cacos" aria-label="Cacos da lua"></span>
+  </div>
+  <div id="cantos"><button id="b-som" aria-label="Desligar o som"><img alt=""></button><button id="b-pausa" aria-label="Pausar" hidden><img data-ico="pausa" alt=""></button></div>
+  <div id="chefe" hidden><b>Carcará</b><span id="chefe-vida"></span></div>
+  <p id="dica" role="status" hidden></p>
+  <div id="faixa" hidden><b></b><span></span></div>
+
+  <section id="p-titulo" class="painel">
+    <h1>Guará <small>e a</small> Lua Roubada</h1>
+    <div class="pe"><p>O Carcará levou a lua e deixou cacos pelo caminho.</p>
+    <button id="b-jogar" class="forte">Jogar</button>
+    <p class="teclas"><kbd>Setas</kbd> ou <kbd>A</kbd> <kbd>D</kbd> andam · <kbd>Espaço</kbd> pula · <kbd>Baixo</kbd> no ar mergulha · <kbd>P</kbd> pausa · <kbd>M</kbd> som</p></div>
+  </section>
+
+  <section id="p-mapa" class="painel" hidden>
+    <div id="quadro"><canvas id="mapa" width="320" height="180" aria-hidden="true"></canvas><div id="nos"></div></div>
+    <div id="ficha"><h2 id="f-nome"></h2><p id="f-ideia"></p><p id="f-marcas"></p><button id="b-fase" class="forte">Jogar fase</button>
+      <h3>Lenço do Guará</h3><div id="lencos"></div><p id="l-info"></p><button id="b-inicio">Tela inicial</button></div>
+  </section>
+
+  <section id="p-pausa" class="painel escuro" hidden><div class="caixa"><h2>Pausa</h2>
+    <button id="b-voltar" class="forte">Continuar</button><button id="b-denovo">Recomeçar fase</button><button id="b-mapa">Mapa de fases</button>
+    <label for="v-musica">Música</label><input id="v-musica" type="range" min="0" max="1" step=".1"><label for="v-efeitos">Efeitos</label><input id="v-efeitos" type="range" min="0" max="1" step=".1">
+  </div></section>
+
+  <section id="p-fim" class="painel escuro" hidden><div class="caixa"><h2>Fase completa</h2><p id="r-cacos"></p><p id="r-linha"></p><p id="r-novo"></p>
+    <button id="b-proxima" class="forte">Próxima fase</button><button id="b-repetir">Jogar de novo</button><button id="b-mapa2">Mapa de fases</button></div></section>
+
+  <section id="p-final" class="painel" hidden><h2>A lua voltou</h2><div class="pe"><p id="z-texto"></p><button id="b-final" class="forte">Voltar ao mapa</button></div></section>
+</main>
+<div id="toque" hidden><div id="t-lados"><button data-t="e" aria-label="Andar para a esquerda"><img data-ico="esq" alt=""></button><button data-t="d" aria-label="Andar para a direita"><img data-ico="dir" alt=""></button></div>
+  <div id="t-acoes"><button data-t="baixo" aria-label="Mergulhar"><img data-ico="baixo" alt=""></button><button data-t="pulo" aria-label="Pular"><img data-ico="pulo" alt=""></button></div></div>
+<script src="mundo.js"></script><script src="fases.js"></script><script src="desenhos.js"></script><script src="som.js"></script><script src="jogo.js"></script>
+</body></html>

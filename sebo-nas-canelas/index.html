@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Sebo nas Canelas</title>
+<meta name="claude:search" content="Jogo brasileiro de tocar campainha e sair correndo, em português. A criança anda por uma rua sem fim, toca campainhas, bate em portões, se esconde, faz careta e foge dos moradores bravos, que jogam chinelo, balde e melancia e soltam o cachorro. Desenho vetorial colorido de bairro brasileiro, com pontos, desafios, caderneta de moradores e recorde. Joga com teclado, mouse ou toque. Também conhecido como ding dong ditch ou toca e corre.">
+<meta name="description" content="Toque a campainha, se esconda e corra: um jogo de travessura numa rua brasileira sem fim.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilo.css">
+</head><body data-modo="menu">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-recado"><path d="M4 3h22v30l-4-3-4 3-4-3-4 3-6-3z" fill="#fff" stroke="#2a1633" stroke-width="3" stroke-linejoin="round"/><path d="M9 11h12M9 17h12M9 23h7" stroke="#e8362e" stroke-width="2.5" stroke-linecap="round"/></g>
+<g id="i-pe" fill="none" stroke="#2a1633" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11h9l3 5 9 3q4 1 3 6H4z" fill="#fff"/><path d="M4 21h24M8 6V2M15 7l2-4"/></g>
+<g id="i-lingua" stroke="#2a1633" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="14" r="12" fill="#ffd21f"/><path d="M9 9l4 2-4 2" fill="none"/><circle cx="21" cy="11" r="1.6" fill="#2a1633"/><path d="M12 19h8v6a4 4 0 0 1-8 0z" fill="#ff4f7f"/></g>
+<g id="i-bex" stroke="#2a1633" stroke-width="2.6"><path d="M16 5l3-3h-6zM16 5c8 1 11 8 9 15s-15 8-18 0S8 6 16 5z" fill="#ff4f9a" stroke-linejoin="round"/><path d="M11 13q-1 3 0 5" stroke="#fff" fill="none" stroke-linecap="round"/></g>
+<g id="i-sino" stroke="#2a1633" stroke-width="2.8" stroke-linejoin="round"><rect x="7" y="3" width="18" height="26" rx="4" fill="#fff"/><circle cx="16" cy="17" r="5" fill="#e8362e"/><path d="M12 8h8" stroke-linecap="round"/></g>
+<g id="i-moita" stroke="#2a1633" stroke-width="2.8" stroke-linejoin="round"><path d="M3 28C1 18 8 14 12 18 13 9 22 9 22 17c6-3 9 4 7 11z" fill="#3aa35a"/><circle cx="13" cy="22" r="2" fill="#fff"/><circle cx="20" cy="22" r="2" fill="#fff"/></g>
+<path id="i-seta" d="M20 5L9 16l11 11" fill="none" stroke="#2a1633" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</defs></svg>
+<main id="palco">
+  <canvas id="tela" aria-label="Rua do jogo"></canvas>
+  <div id="hud">
+    <div id="placar"><div><span id="pts">0</span><span id="mult">×1</span></div><span id="rec"></span></div>
+    <div id="desafio"><span id="des"></span> <b id="desn"></b></div>
+    <div id="dir"><div id="recados" role="img" aria-label="Recados que faltam para a mãe chamar"><svg viewBox="0 0 30 36"><use href="#i-recado"/></svg><svg viewBox="0 0 30 36"><use href="#i-recado"/></svg><svg viewBox="0 0 30 36"><use href="#i-recado"/></svg></div>
+      <button id="b-som" aria-label="Desligar o som"><svg viewBox="0 0 32 32" fill="none" stroke="#2a1633" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h5l8-7v22l-8-7H4z" fill="#ffd21f"/><path class="o" d="M21 11q4 5 0 10M25 7q7 9 0 18"/><path class="x" d="M22 12l7 8M29 12l-7 8"/></svg></button>
+      <button id="b-pausa" aria-label="Pausar"><svg viewBox="0 0 32 32"><path d="M8 5h6v22H8zM18 5h6v22h-6z" fill="#2a1633"/></svg></button></div>
+    <div id="teclas"><button id="k-careta"><kbd>C</kbd>Careta</button><button id="k-bex"><kbd>X</kbd>Bexiga <span id="nbex2">1</span></button></div>
+    <div id="aviso" role="status"></div>
+    <div id="resp" hidden></div>
+  </div>
+</main>
+<div id="toque">
+  <div id="pad"><button id="t-cima" aria-label="Faixa de cima"><svg viewBox="0 0 32 32"><use href="#i-seta" transform="rotate(90 16 16)"/></svg></button><button id="t-esq" aria-label="Andar para a esquerda"><svg viewBox="0 0 32 32"><use href="#i-seta"/></svg></button><button id="t-dir" aria-label="Andar para a direita"><svg viewBox="0 0 32 32"><use href="#i-seta" transform="rotate(180 16 16)"/></svg></button><button id="t-baixo" aria-label="Faixa de baixo"><svg viewBox="0 0 32 32"><use href="#i-seta" transform="rotate(-90 16 16)"/></svg></button></div>
+  <div id="acoes"><button id="b-agir"><span id="b-agir-t">Tocar</span></button><button id="b-pular"><svg viewBox="0 0 32 32"><use href="#i-pe"/></svg>Pular</button><button id="b-careta"><svg viewBox="0 0 32 32"><use href="#i-lingua"/></svg>Careta</button><button id="b-bex"><svg viewBox="0 0 32 32"><use href="#i-bex"/></svg><span id="nbex">1</span></button></div>
+</div>
+<section class="painel" id="p-titulo"><h1><span>Sebo nas</span>Canelas</h1>
+  <div id="menu"><p>Toque a campainha, zoe o morador e corra antes que ele conte para a sua mãe!</p><div id="turma" role="group" aria-label="Escolha quem vai brincar"></div><button class="forte" id="b-joga">Sair pra rua</button><div class="linha"><button id="b-como">Como jogar</button><button id="b-cad">Caderneta</button></div><p id="t-rec"></p></div></section>
+<section class="painel" id="p-pausa" hidden><div class="caixa"><h2>Pausa</h2><button class="forte" id="b-segue">Continuar</button><div class="linha"><button id="b-como2">Como jogar</button><button id="b-cad2">Caderneta</button><button id="b-sair">Sair</button></div></div></section>
+<section class="painel" id="p-fim" hidden><div class="caixa"><canvas id="f-mae" width="440" height="340" aria-hidden="true"></canvas><h2>Já pra casa!</h2><p>Três recados chegaram na sua mãe.</p><div id="f-pts">0</div><p id="f-novo"></p><dl id="f-lista"></dl><div class="linha"><button class="forte" id="b-denovo">De novo!</button><button id="b-menu">Menu</button></div></div></section>
+<section class="painel" id="p-cad" hidden><div class="caixa larga"><h2>Caderneta da rua</h2><p id="cad-n"></p><ul id="cad"></ul><button id="b-cadv">Voltar</button></div></section>
+<section class="painel" id="p-como" hidden><div class="caixa larga"><h2>Como jogar</h2><ul id="como">
+<li><i><svg viewBox="0 0 32 32"><use href="#i-sino"/></svg></i><div><b>Toque e bata<span class="tc"> (E)</span></b><span>Cada toque seguido vale mais, mas o morador vem chegando. Olhe os pezinhos em cima do portão.</span></div></li>
+<li><i><svg viewBox="0 0 32 32"><use href="#i-moita"/></svg></i><div><b>Esconda-se<span class="tc"> (E)</span></b><span>Atrás de carro, árvore ou caçamba. Se ele não achar ninguém, sua zoeira multiplica.</span></div></li>
+<li><i><svg viewBox="0 0 32 32"><use href="#i-pe"/></svg></i><div><b>Corra e pule<span class="tc"> (setas e espaço)</span></b><span>Cima e baixo trocam de faixa. Pule gritos, cachorro e pneu. O morador cansa logo.</span></div></li>
+<li><i><svg viewBox="0 0 32 32"><use href="#i-lingua"/></svg></i><div><b>Careta<span class="tc"> (C)</span></b><span>Quanto mais perto do bravo, mais pontos. Só que ele ganha fôlego.</span></div></li>
+<li><i><svg viewBox="0 0 32 32"><use href="#i-bex"/></svg></i><div><b>Bexiga d’água<span class="tc"> (X)</span></b><span>Atrasa quem corre atrás de você. Pegue mais nos balaios azuis.</span></div></li>
+<li><i><svg viewBox="0 0 30 36"><use href="#i-recado"/></svg></i><div><b>Três recados</b><span>Cada vez que pegam você, vai um recado para a mãe. No terceiro, acabou a brincadeira.</span></div></li>
+</ul><p class="tc">No mouse, clique para andar, tocar e se esconder. O botão direito pula.</p><p class="td">Também dá para tocar direto na rua, na campainha ou no esconderijo. Deslize para cima para pular.</p><button id="b-comov">Voltar</button></div></section>
+<script src="dados.js"></script><script src="som.js"></script><script src="desenhos.js"></script><script src="jogo.js"></script>
+</body></html>

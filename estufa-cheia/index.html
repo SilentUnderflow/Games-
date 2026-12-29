@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Estufa Cheia</title>
+<meta name="claude:search" content="Jogo de lanchonete brasileira contra o relógio, em português. A pessoa frita pastel e coxinha, assa pão de queijo, monta sanduíches e serve sucos clicando ou arrastando, antes que a paciência dos clientes acabe. São 18 dias com metas, receitas novas, loja de melhorias e decoração, e um turno livre. Visual de desenho colorido, com rua de casinhas ao fundo. Também conhecido como jogo de cozinha, restaurante ou time management.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chango&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head><body>
+<div id="jogo" data-tela="inicio">
+  <header id="hud">
+    <div id="dia"><b></b><span></span></div>
+    <div id="caixa"><div id="barra"><i></i><u></u></div><span id="valor"></span></div>
+    <div id="combo" hidden></div>
+    <button data-a="som" id="bsom" aria-label="Desligar som"></button>
+    <button data-a="pausa" id="bpausa" aria-label="Pausar"></button>
+  </header>
+  <section id="cena" aria-label="Balcão">
+    <div id="fundo"></div><div id="chuva"></div>
+    <div id="varais"></div><div id="toldo"></div>
+    <div id="lugares"></div><div id="objetos"></div>
+    <div id="placa"><h1><span>Estufa</span><span>Cheia</span></h1></div>
+  </section>
+  <section id="balcao">
+    <div id="estufa" aria-label="Estufa de itens prontos"></div>
+    <button id="lixo" data-a="lixo" aria-label="Jogar fora: toque aqui e depois no item"></button>
+  </section>
+  <section id="cozinha" aria-label="Cozinha"></section>
+  <section id="painel"></section>
+  <div id="aviso" role="status" aria-live="polite"></div>
+  <div id="balao" hidden></div>
+  <div id="voa"></div>
+  <div id="modal" hidden><div role="dialog" aria-modal="true" tabindex="-1"></div></div>
+</div>
+<script src="dados.js"></script>
+<script src="desenhos.js"></script>
+<script src="som.js"></script>
+<script src="jogo.js"></script>
+</body></html>

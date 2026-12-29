@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coleção e conquistas</title>
+<meta name="claude:search" content="Página de progresso do jogo Fusão de Elementos: total de elementos descobertos por categoria, conquistas, histórico dos últimos desafios diários e lista das combinações encontradas. Também permite liberar todos os elementos ou reiniciar o progresso.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-pagina="colecao">
+<header id="topo"></header>
+<main>
+<h1>Coleção</h1>
+<section class="painel" id="progresso"></section>
+<h2>Conquistas</h2>
+<div class="lista painel" id="conquistas"></div>
+<h2>Últimos desafios</h2>
+<div class="dias painel" id="dias"></div>
+<h2>Combinações descobertas</h2>
+<div class="lista receitas painel" id="receitas"></div>
+<h2>Opções</h2>
+<div class="painel"><p class="intro">Liberar todos coloca os elementos na sua coleção para misturar, sem mostrar as receitas. Eles só contam como descobertos e para as conquistas quando você fizer a mistura.</p>
+<div class="linha"><button class="botao fraco" id="liberar">Liberar todos os elementos</button><button class="botao fraco" id="reiniciar">Reiniciar progresso</button></div></div>
+</main>
+<footer>O progresso fica salvo neste navegador. Ícones: Fluent Emoji, da Microsoft (licença MIT), e desenhos próprios.</footer>
+<script src="icones.js"></script>
+<script src="dados.js"></script>
+<script src="jogo.js"></script>
+<script>
+Jogo.iniciar(est=>{
+  const {$,nome,icone,produto,IDS,BASE,NIVEL}=Jogo;
+  const barra=(n,t)=>'<div class="total"><i style="width:'+n/t*100+'%"></i></div>';
+  function desenhar(){
+    const meus=new Set(Jogo.conquistados()), livres=est.liberados.size;
+    $('progresso').innerHTML='<h2 style="margin:0">'+meus.size+' de '+IDS.length+' elementos descobertos</h2>'+(livres?'<p class="intro" style="margin:0">Mais '+livres+' liberados pelo botão, ainda por descobrir.</p>':'')+barra(meus.size,IDS.length)+
+      '<div class="cats">'+Object.values(CATEGORIAS).map(c=>{ const n=c.ids.filter(id=>meus.has(id)).length; return '<div>'+icone(c.icone)+' '+c.nome+'<b>'+n+'/'+c.ids.length+'</b>'+barra(n,c.ids.length)+'</div>'; }).join('')+'</div>';
+    $('conquistas').innerHTML=CONQUISTAS.map(c=>{ const ok=est.conquistas.has(c.id); return '<div'+(ok?'':' class="falta"')+'>'+icone(ok?c.icone:'ui_cadeado')+'<span><b>'+(ok?c.nome:'???')+'</b>'+(ok?c.desc:'Conquista bloqueada')+'</span></div>'; }).join('');
+    $('dias').innerHTML=est.historico.slice(-7).reverse().map(h=>'<span'+(h.solved?' class="ok"':'')+'>'+h.date.split('-').reverse().slice(0,2).join('/')+' '+(h.solved?'✓ resolvido':'✕ não resolvido')+' • '+(NIVEL[h.difficulty]||'')+'</span>').join('')||'<p class="intro" style="margin:0">Os desafios dos dias anteriores aparecem aqui.</p>';
+    $('receitas').innerHTML=Object.keys(RECEITAS).filter(k=>est.receitas.has(k)).map(k=>{ const [a,b]=k.split('+'), r=produto(k); return '<div>'+icone(a)+nome(a)+' + '+icone(b)+nome(b)+' = '+icone(r)+'<strong>'+nome(r)+'</strong></div>'; }).join('')||'<p class="intro" style="margin:0;grid-column:1/-1">Cada mistura que der certo fica anotada aqui.</p>';
+    $('liberar').disabled=est.itens.size===IDS.length;
+  }
+  $('liberar').onclick=()=>{ IDS.forEach(id=>{ if(!est.itens.has(id)){ est.itens.add(id); est.liberados.add(id); } }); Jogo.salvar(); desenhar(); };
+  $('reiniciar').onclick=()=>Jogo.confirmar('Reiniciar o progresso?','Você perde os elementos e as combinações que descobriu, e isso não tem volta. As conquistas, o desafio de hoje e a sequência de dias continuam.','Reiniciar',()=>{
+    est.itens=new Set(BASE); est.liberados=new Set(); est.receitas=new Set(); Jogo.salvar(); desenhar(); window.scrollTo(0,0); });
+  desenhar();
+  return desenhar;
+});
+</script>
+</body>
+</html>

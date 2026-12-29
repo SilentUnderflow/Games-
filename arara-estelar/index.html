@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Arara Estelar</title>
+<meta name="claude:search" content="Jogo de nave vertical no estilo fliperama antigo, em pixel art com som de 8 bits, em português. A pessoa pilota uma nave em forma de arara, desvia, atira e enfrenta ondas de insetos de cobre e quatro chefões com ataques anunciados. Tem tiro duplo, tiro espalhado, escudo, bomba, combo de pontos, tabela de recordes e naves para liberar. Joga com teclado, mouse ou toque. Também conhecido como shoot 'em up, shmup ou jogo de navinha.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Jersey+25&display=swap">
+<style>
+:root{color-scheme:dark;--rubro:#c9271f;--rubro2:#a01c22;--ouro:#ffd23f;--azul:#1d45a8;--preto:#1b0f24;--tinta:#fff6e0;--caixa:#3a1d4a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;color:var(--tinta);font:21px/1.2 "Jersey 15",ui-monospace,monospace;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  background:linear-gradient(115deg,var(--rubro) 0 18%,var(--ouro) 18% 22%,var(--azul) 22% 30%,var(--rubro) 30% 70%,var(--azul) 70% 78%,var(--ouro) 78% 82%,var(--rubro) 82%)}
+img{image-rendering:pixelated;display:block}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;padding:4px 16px;border:0;background:var(--caixa);box-shadow:inset 0 -4px #0005,0 0 0 3px var(--preto);touch-action:manipulation}
+button:hover{background:#54306a}
+button:active{box-shadow:inset 0 4px #0005,0 0 0 3px var(--preto)}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:3px}
+.forte{background:var(--rubro);font-size:28px;padding-inline:30px}.forte:hover{background:#e0392f}
+#gabinete{grid-column:2;height:100dvh;width:min(100vw,calc((100dvh - 118px)*.675 + 24px));min-width:min(100vw,320px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--preto);box-shadow:0 0 0 6px var(--ouro),0 0 0 12px var(--preto)}
+#topo{display:flex;align-items:center;gap:8px;padding:6px 10px}
+#topo div{line-height:1}#topo small{display:block;font-size:16px;color:#d9b9c9}
+#pontos{font-size:30px}#recorde{font-size:22px;color:var(--ouro)}
+#combo{margin-inline:auto;text-align:center;width:64px}#mult{font-size:30px;color:var(--ouro);line-height:.9}#trilho{height:6px;background:#4a2c5c}#barra{height:6px;background:var(--ouro);transform-origin:left;transform:scaleX(0)}
+.ic{width:44px;padding:0;display:grid;place-items:center;flex:none}.ic img{width:32px}
+#b-som #i-mudo,#b-som.mudo #i-som{display:none}#b-som.mudo #i-mudo{display:block}
+#palco{position:relative;display:grid;place-items:center;overflow:hidden;touch-action:none}
+[data-modo=jogo] #palco{cursor:none}
+#tela{display:block;image-rendering:pixelated}
+#sobre{position:absolute;pointer-events:none;overflow:hidden}
+#aviso{position:absolute;top:calc(20px*var(--e));left:0;right:0;margin:auto;width:fit-content;max-width:94%;padding:2px 12px;background:var(--preto);color:var(--ouro);font-size:clamp(19px,calc(10px*var(--e)),28px);text-align:center;visibility:hidden}
+#aviso.on{visibility:visible}
+#anuncio{position:absolute;inset:32% 0 auto;text-align:center;visibility:hidden;text-shadow:0 3px var(--preto),3px 0 var(--preto),-3px 0 var(--preto),0 -3px var(--preto),3px 3px var(--preto),-3px 3px var(--preto)}
+#anuncio.on{visibility:visible;animation:entra .25s steps(5)}
+#anuncio b{display:block;font:400 clamp(40px,calc(26px*var(--e)),76px)/1 "Jersey 25",monospace}#anuncio span{font-size:clamp(22px,calc(12px*var(--e)),34px)}
+#anuncio.perigo{background:var(--rubro);padding:8px 0;box-shadow:0 0 0 5px var(--preto),0 0 0 9px var(--ouro);text-shadow:0 3px var(--preto)}
+@keyframes entra{from{transform:translateX(-60%)}}
+#base{display:flex;align-items:center;gap:10px;padding:6px 10px;min-height:60px}
+#vidas{display:flex;align-items:center;gap:4px;margin-right:auto}#vidas img{height:33px}
+#bomba{display:flex;align-items:center;gap:8px;background:#6a2478;min-height:48px;touch-action:none}#bomba img{width:34px}#nbombas{font-size:26px}
+[data-modo=titulo] #topo>div:not(:nth-child(3)),[data-modo=titulo] #base>*,[data-modo=titulo] #b-pausa{visibility:hidden}
+.painel{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;padding:12px;background:#1b0f24b8;touch-action:auto}
+#p-titulo{background:none;align-content:space-between;justify-items:center;padding:clamp(6px,2.5vh,26px) 10px clamp(8px,2vh,20px)}
+#p-titulo h1{margin:0;font:400 clamp(54px,min(19vw,13.5vh),118px)/.76 "Jersey 25",monospace;text-align:center;color:var(--ouro);text-shadow:0 4px var(--rubro),0 8px var(--rubro2),4px 0 var(--preto),-4px 0 var(--preto),0 -4px var(--preto),4px 8px var(--preto),-4px 8px var(--preto),0 12px var(--preto)}
+#p-titulo h1 span{display:block;color:var(--tinta)}
+.menu{display:grid;gap:8px;justify-items:center;width:100%}
+.menu p{margin:0;padding:1px 10px;background:var(--preto);text-align:center;text-wrap:balance}.menu p:empty{display:none}
+#naves{display:flex;gap:9px}#naves button{display:grid;justify-items:center;align-content:center;gap:2px;padding:6px 8px 8px;width:104px;line-height:1}#naves small{font-size:16px;line-height:.95}#naves img{height:44px}#naves :disabled{opacity:1;color:#b9a5c4}#naves :disabled img{filter:brightness(0) opacity(.7)}
+[aria-pressed=true]:not(#b-som){background:var(--azul);box-shadow:inset 0 0 0 3px var(--ouro),0 0 0 3px var(--preto)}
+#setores{display:flex;align-items:center;gap:8px;background:var(--preto);padding:4px 10px}#setores button{width:44px;padding:0}
+.linha{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.caixa{width:min(100%,440px);max-height:100%;overflow:auto;padding:16px;background:var(--caixa);box-shadow:0 0 0 3px var(--preto),0 0 0 6px var(--ouro),0 0 0 9px var(--preto);margin:9px;display:grid;gap:12px;justify-items:center}
+.caixa h2{margin:0;font:400 46px/.9 "Jersey 25",monospace;color:var(--ouro);text-align:center}.caixa p{margin:0;text-align:center;text-wrap:balance}.caixa p:empty{display:none}
+.caixa button{background:#54306a}.caixa .forte{background:var(--rubro)}
+#f-pts{font:400 64px/.9 "Jersey 25",monospace}
+dl{margin:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}dl div{display:flex;justify-content:space-between;gap:8px}dt{color:#d9b9c9}dd{margin:0}
+.op{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:40px}.op input[type=range]{width:55%;accent-color:var(--ouro);height:32px}.op input[type=checkbox]{width:26px;height:26px;accent-color:var(--ouro)}
+ul,ol{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:7px}
+ul li{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;line-height:1.05}ul img{width:34px;margin:auto}
+ol li{display:flex;align-items:center;gap:12px;background:#0003;padding:4px 10px}ol img{height:33px}ol strong{font-weight:400;font-size:28px;margin-right:auto}ol b{color:var(--ouro);font-weight:400}
+.lado{display:none;align-content:center;justify-items:center;padding:20px 28px}
+.lado>div{background:var(--preto);padding:18px 20px;width:min(100%,290px);box-shadow:0 0 0 4px var(--ouro),0 0 0 8px var(--preto)}
+.lado h2{margin:0 0 10px;font:400 30px/1 "Jersey 25",monospace;color:var(--ouro)}
+kbd{font:inherit;color:var(--ouro)}
+.lado .teclas li,.teclas li{grid-template-columns:104px 1fr}
+@media(min-width:1040px) and (min-height:560px){.lado{display:grid}}
+@media(max-height:560px){#topo{padding-block:2px}#base{min-height:48px;padding-block:0}body{font-size:19px}#naves img{height:28px}.menu{gap:5px}#p-titulo p{display:none}}
+@media(pointer:coarse){.pc{display:none!important}}
+@media(prefers-reduced-motion:reduce){#anuncio.on{animation:none}}
+</style></head>
+<body data-modo="titulo">
+<aside class="lado" style="grid-column:1"><div><h2>Comandos</h2><ul class="teclas">
+<li><kbd>Setas, WASD</kbd>Voar</li><li><kbd>Mouse</kbd>A nave segue</li><li><kbd>Espaço, clique</kbd>Atirar</li><li><kbd>X, botão direito</kbd>Bomba</li><li><kbd>Shift</kbd>Voo preciso</li><li><kbd>P ou Esc</kbd>Pausa</li><li><kbd>M</kbd>Som</li></ul></div></aside>
+<main id="gabinete">
+<header id="topo">
+<div><small>Pontos</small><span id="pontos">0</span></div>
+<div id="combo"><span id="mult">x1</span><div id="trilho"><div id="barra"></div></div></div>
+<div><small>Recorde</small><span id="recorde">0</span></div>
+<button class="ic" id="b-som" aria-label="Desligar som" aria-pressed="true"><img id="i-som" alt=""><img id="i-mudo" alt=""></button>
+<button class="ic" id="b-pausa" aria-label="Pausa"><img id="i-pausa" alt=""></button>
+</header>
+<div id="palco">
+<canvas id="tela" width="216" height="320" aria-label="Área do jogo"></canvas>
+<div id="sobre"><div id="anuncio" role="status"><b></b><span></span></div><div id="aviso"></div></div>
+<section class="painel" id="p-titulo"><h1>Arara<span>Estelar</span></h1>
+<div class="menu"><div id="naves" role="group" aria-label="Escolha a nave"></div><p id="frase"></p><div id="setores" role="group"></div>
+<button class="forte" id="b-jogar">Decolar</button><div class="linha"><button id="b-ajuda">Como jogar</button><button id="b-recordes">Recordes</button></div></div></section>
+<section class="painel" id="p-pausa" hidden><div class="caixa"><h2>Pausa</h2><button class="forte" id="b-continuar">Continuar</button>
+<label class="op">Música<input type="range" id="v-musica" min="0" max="1" step=".05"></label><label class="op">Efeitos<input type="range" id="v-efeitos" min="0" max="1" step=".05"></label>
+<label class="op">Atirar sem apertar nada<input type="checkbox" id="c-auto"></label><label class="op">Tremor e clarões<input type="checkbox" id="c-tremor"></label>
+<div class="linha"><button id="b-ajuda2">Como jogar</button><button id="b-reiniciar">Recomeçar</button><button id="b-sair">Sair</button></div></div></section>
+<section class="painel" id="p-fim" hidden><div class="caixa"><h2 id="f-tit"></h2><div id="f-pts"></div><p id="f-msg"></p><dl id="f-dados"></dl><p id="f-meta"></p>
+<button id="b-volta">Próxima volta</button><button class="forte" id="b-denovo">Tentar de novo</button><div class="linha"><button id="b-setor"></button><button id="b-menu">Menu</button></div></div></section>
+<section class="painel" id="p-ajuda" hidden><div class="caixa"><h2>Como jogar</h2>
+<p>Só o quadradinho no meio da nave pode ser atingido. Derrube inimigos em sequência para multiplicar os pontos por até 8.</p>
+<ul><li><img data-spr="i-duplo" alt="">Tiro duplo: forte e reto. A cápsula de arma troca sozinha, pegue na hora que preferir</li><li><img data-spr="i-espalhado" alt="">Tiro espalhado: cobre a tela</li><li><img data-spr="i-escudo" alt="">Escudo: aguenta uma batida, acumula dois</li><li><img data-spr="i-bomba" alt="">Bomba: limpa os tiros e fere todo mundo</li><li><img data-spr="semente" alt="">Semente: pontos, vem até você de perto</li><li><img data-spr="t-rosa" alt="">Tiro inimigo: passar raspando dá pontos e segura o combo</li><li><img data-spr="vagalume" alt="">Vaga-lume: sempre traz uma melhoria</li></ul>
+<ul class="teclas pc"><li><kbd>Setas ou mouse</kbd>Voar</li><li><kbd>Espaço, clique</kbd>Atirar</li><li><kbd>X</kbd>Bomba</li><li><kbd>Shift</kbd>Voo preciso</li><li><kbd>P, M</kbd>Pausa, som</li></ul>
+<p>No celular, arraste o dedo em qualquer lugar. A nave atira sozinha.</p><button class="forte fecha">Entendi</button></div></section>
+<section class="painel" id="p-recordes" hidden><div class="caixa"><h2>Recordes</h2><ol id="lista"></ol><p id="l-combo"></p><button class="forte fecha">Voltar</button></div></section>
+</div>
+<footer id="base"><div id="vidas" role="img"></div><button id="bomba" aria-label="Soltar bomba"><img data-spr="i-bomba" alt=""><span id="nbombas">0</span><span class="pc">Bomba (X)</span></button></footer>
+</main>
+<aside class="lado" style="grid-column:3"><div><h2>Melhorias</h2><ul>
+<li><img data-spr="i-duplo" alt="">Tiro duplo, até o nível 3</li><li><img data-spr="i-espalhado" alt="">Tiro espalhado, até o nível 3</li><li><img data-spr="i-escudo" alt="">Escudo contra uma batida</li><li><img data-spr="i-bomba" alt="">Bomba que limpa a tela</li><li><img data-spr="semente" alt="">Sementes valem pontos</li><li><img data-spr="vagalume" alt="">O vaga-lume traz melhorias</li></ul></div></aside>
+<script src="desenhos.js"></script><script src="som.js"></script><script src="dados.js"></script><script src="jogo.js"></script>
+</body></html>

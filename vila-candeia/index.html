@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Vila Candeia</title>
+<meta name="claude:search" content="Vila Candeia é um jogo de defesa de torres em português. O jogador constrói e melhora seis tipos de torre para proteger a chama de uma vila contra ondas de monstros e chefões, em seis mapas ilustrados com até três estrelas cada. Visual de desenho animado, com bandeirinhas de festa. Tower defense, TD, jogo de estratégia para PC e celular.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="fontes.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="app">
+  <section class="tela" id="inicio">
+    <canvas id="cartaz" aria-hidden="true"></canvas>
+    <div class="capa">
+      <h1>Vila Candeia</h1>
+      <p>Erga torres, segure os monstros e não deixe a chama da vila apagar.</p>
+      <nav>
+        <button class="bt ouro grande" id="b-continuar" hidden>Continuar partida</button>
+        <button class="bt ouro grande" id="b-jogar">Jogar</button>
+        <button class="bt" id="b-almanaque">Almanaque</button>
+        <button class="bt" id="b-ajustes">Som</button>
+      </nav>
+    </div>
+  </section>
+
+  <section class="tela" id="mapas" hidden>
+    <header>
+      <button class="bt" id="b-voltar">Voltar</button>
+      <h2>Escolha o mapa</h2>
+      <p class="total" id="total"></p>
+    </header>
+    <div class="niveis" id="niveis" role="radiogroup" aria-label="Dificuldade"></div>
+    <div class="cartoes" id="cartoes"></div>
+  </section>
+
+  <section class="tela" id="jogo" hidden>
+    <div class="topo" id="topo">
+      <span class="placar" id="p-vidas" title="Chamas da vila"><i data-i="chama"></i><b></b></span>
+      <span class="placar" id="p-moedas" title="Moedas"><i data-i="moeda"></i><b></b></span>
+      <span class="placar onda" id="p-onda"><b></b></span>
+      <button class="ic" id="b-som" aria-label="Desligar o som"><i data-i="som"></i></button>
+      <button class="ic" id="b-pausa" aria-label="Pausar"><i data-i="pausa"></i></button>
+    </div>
+    <div class="mesa" id="mesa">
+      <canvas id="campo" tabindex="0" aria-label="Mapa do jogo. Use as setas para mover e Enter para construir ou escolher uma torre."></canvas>
+      <div class="aviso" id="aviso" role="status" hidden></div>
+    </div>
+    <div class="prox" id="prox"></div>
+    <div class="loja" id="loja"></div>
+    <div class="ficha" id="ficha" hidden></div>
+    <div class="acoes">
+      <button class="bt ouro" id="b-onda"></button>
+      <button class="bt peq" id="b-vel" aria-label="Velocidade"><i data-i="veloz"></i><b>1x</b></button>
+      <button class="bt peq" id="b-auto" aria-pressed="false" title="Chamar as ondas sozinho">Auto</button>
+    </div>
+  </section>
+
+  <div class="veu" id="veu" hidden><div class="janela" id="janela" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+</main>
+<script src="dados.js"></script>
+<script src="motor.js"></script>
+<script src="desenho.js"></script>
+<script src="som.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>

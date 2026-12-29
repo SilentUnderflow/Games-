@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modo inverso</title>
+<meta name="claude:search" content="Modo inverso do jogo Fusão de Elementos: o jogo mostra um item que o jogador já criou e ele precisa lembrar quais dois ingredientes formam esse item. Tem contagem de acertos seguidos, busca e filtros por categoria.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-pagina="inverso">
+<header id="topo"></header>
+<main>
+<h1>Modo inverso</h1>
+<p class="intro">O jogo mostra o resultado e você lembra os dois ingredientes. Só aparecem itens que você já misturou.</p>
+<section class="painel" id="alvo"></section>
+<div id="bancada"></div>
+</main>
+<script src="icones.js"></script>
+<script src="dados.js"></script>
+<script src="jogo.js"></script>
+<script>
+Jogo.iniciar(est=>{
+  const {$,nome,icone,produto}=Jogo;
+  let alvo=null, feito=false, seguidos=0, banca=null;
+  const opcoes=()=>[...new Set([...est.receitas].map(produto))];
+  function sortear(){
+    const o=opcoes(), outros=o.filter(id=>id!==alvo), l=outros.length?outros:o;
+    alvo=l.length?l[Math.floor(Math.random()*l.length)]:null; feito=false; desenhar();
+    banca.limpar(); banca.saida(alvo); if(alvo) banca.msg('Quais dois elementos formam '+nome(alvo)+'?');
+  }
+  function desenhar(){
+    $('bancada').hidden=!alvo;
+    $('alvo').innerHTML=alvo?'<div class="enigma'+(feito?' feito':'')+'" style="margin:0"><div>'+icone(alvo)+'</div><div><h2 style="margin:0">'+nome(alvo)+'</h2><p>Acertos seguidos: '+seguidos+'</p><div class="linha" style="margin-top:10px"><button class="botao'+(feito?'':' fraco')+'" id="outro">'+(feito?'Próximo item':'Pular')+'</button></div></div></div>'
+      :'<h2>Ainda não há itens para sortear</h2><p>Faça sua primeira mistura e volte aqui.</p><a href="index.html" style="color:#8dd8ff">Ir para Jogar</a>';
+    if(alvo) $('outro').onclick=()=>{ if(!feito) seguidos=0; sortear(); };
+  }
+  banca=Jogo.bancada($('bancada'),{botao:'Verificar',fixa:true,pronto:()=>!feito,aoCombinar:(k,b)=>{
+    if(RECEITAS[k]&&produto(k)===alvo){ feito=true; seguidos++; Jogo.som.novo(); b.faiscas(['#6ee7b7','#8ab4f8','#fff'],14); b.msg('Certo! '+k.split('+').map(nome).join(' + ')+' = '+nome(alvo),'bom'); }
+    else { seguidos=0; Jogo.som.falha(); b.tremer(); b.msg('Não foi dessa vez. Tente outra dupla.'); }
+    desenhar(); if(feito) $('outro').focus();
+  }});
+  sortear();
+  return sortear;
+});
+</script>
+</body>
+</html>
