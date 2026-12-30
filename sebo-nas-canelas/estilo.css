@@ -1,5 +1,4 @@
-@font-face{font-family:Chango;src:url(fontes/chango.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Baloo 2";src:url(fontes/baloo2.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400..800&family=Chango&display=swap');
 :root{color-scheme:light;--ink:#2a1633;--sol:#ffd21f;--verm:#e8362e;--azul:#2456c4;--papel:#fff6e3;--asf:#40364f}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
