@@ -49,6 +49,15 @@ window.D = {
     {id:'piada', texto:'Tem pé de moleque? Então calça ele!', pts:90},
     {id:'camera', texto:'Mostrar a língua pra câmera', pts:130}
   ],
+  // pegadinhas nos veículos parados: nada que estrague, só zoeira
+  zoeiras: {
+    lave:{rot:'Escrever “Lave-me”', pts:40, msg:'Lave-me!', ev:'lave', te:.75, som:'risca', cor:'#fff'},
+    cara:{rot:'Desenhar carinha no vidro', pts:45, msg:'Carinha!', ev:'carinha', te:.7, som:'risca', cor:'#9fd3ef'},
+    cone:{rot:'Pôr chapéu de cone', pts:50, msg:'Chapéu de cone!', ev:'cone', te:.55, som:'cone', cor:'#ff8a3d'},
+    raio:{rot:'Pôr cartinha no raio', pts:45, msg:'Trrrrrr!', ev:'raio', te:.6, som:'risca', fim:'raio', cor:'#fff'},
+    buzina:{rot:'Buzinar o carrinho', pts:50, msg:'Fon-fon!', ev:'buzina', te:.4, som:'fonfon', cor:'#ffd21f'}
+  },
+  picoleiro:['Hã?! Olha o picolé!','Quem buzinou aí?','Eu só tava descansando o olho...'],
   trotes:['Alô, é da padaria? Tem pão dormido? Então acorda ele!','Sua geladeira tá andando? Corre atrás!','É da pizzaria? Quero uma de vento, sem borda!'],
   bairros: [
     {id:'vila', nome:'Vila do Ipê', muros:['#f7b32b','#ef6f6c','#5fc9b8','#f5e6c8','#8d7fd6'], casas:['#ef5d4c','#2aa79b','#ffd35c','#4c86d9','#f28fb1'], camp:['simples','simples','cigarra','portao','portao','passaro'], arvore:'ipe'},
@@ -63,6 +72,10 @@ window.D = {
     {ev:'escapou', n:3, txt:'Escape de 3 moradores'},
     {ev:'careta', n:3, txt:'Faça 3 caretas para quem está bravo'},
     {ev:'lave', n:2, txt:'Escreva “Lave-me” em 2 carros sujos'},
+    {ev:'carinha', n:2, txt:'Desenhe carinha em 2 vidros empoeirados'},
+    {ev:'cone', n:2, txt:'Ponha chapéu de cone em 2 carros'},
+    {ev:'raio', n:1, txt:'Ponha uma cartinha no raio de uma bicicleta'},
+    {ev:'buzina', n:1, txt:'Buzine o carrinho do picolé'},
     {ev:'manga', n:4, txt:'Pule e apanhe 4 mangas'},
     {ev:'olho', n:2, txt:'Toque 2 vezes sem o vigia da casa ver'},
     {ev:'molhou', n:2, txt:'Acerte 2 bexigas d’água'},
@@ -72,6 +85,7 @@ window.D = {
   dicas: {
     andar:['Ande até a campainha e toque.','Setas ou A/D para andar, E para tocar. Também dá para clicar.','Use as setas para andar e o botão grande para tocar.'],
     toque:['Toque de novo para valer mais. Os pezinhos mostram se tem gente vindo!'],
+    zoeira:['Carro, bicicleta e carrinho parados também têm pegadinha. Chegue perto!'],
     esconde:['Esconda-se atrás do carro, da árvore ou da caçamba antes de abrirem.'],
     fuga:['Corra! Troque de faixa e pule os obstáculos.','Corra! Cima e baixo trocam de faixa, espaço pula.','Corra! As setas trocam de faixa e o tênis pula.'],
     olho:['Tem alguém espiando! Toque só quando os olhos sumirem: vale o dobro.'],

@@ -37,7 +37,9 @@ window.Som = (() => {
     cao(t){for(const d of [0,.17]){tom(420,t+d,.1,'sawtooth',.17,gf,210);chi(t+d,.07,.12,900)}}, agua(t){chi(t,.32,.32,1500);tom(700,t,.16,'sine',.1,gf,240)},
     careta(t){for(let i=0;i<7;i++)tom(150+(i%2)*35,t+i*.045,.05,'sawtooth',.15)}, ponto(t){tom(880,t,.07,'square',.06);tom(1320,t+.06,.12,'square',.06)},
     esconde(t){chi(t,.2,.14,3000)}, bonus(t){['g5','b5','d6','g6'].forEach((n,i)=>tom(hz(n),t+i*.07,.2,'square',.08))}, bike(t){tom(2400,t,.3,'sine',.12);tom(2400,t+.14,.3,'sine',.12)},
-    pegou(t){['g4','f#4','f4','e4'].forEach((n,i)=>tom(hz(n),t+i*.2,i>2?.7:.2,'sawtooth',.11))}, fim(t){['e5','c5','a4','e4'].forEach((n,i)=>tom(hz(n),t+i*.22,.4,'triangle',.25))}, risca(t){for(let i=0;i<4;i++)chi(t+i*.13,.09,.12,3600+i*300)}
+    pegou(t){['g4','f#4','f4','e4'].forEach((n,i)=>tom(hz(n),t+i*.2,i>2?.7:.2,'sawtooth',.11))}, fim(t){['e5','c5','a4','e4'].forEach((n,i)=>tom(hz(n),t+i*.22,.4,'triangle',.25))}, risca(t){for(let i=0;i<4;i++)chi(t+i*.13,.09,.12,3600+i*300)},
+    cone(t){tom(210,t,.12,'triangle',.22,gf,140);chi(t,.06,.2,900);tom(620,t+.1,.1,'square',.05)}, fonfon(t){for(const d of [0,.22]){tom(392,t+d,.18,'square',.12,gf,370);tom(523,t+d,.18,'sawtooth',.07,gf,500)}},
+    raio(t){for(let i=0;i<16;i++){chi(t+i*.045,.02,.18,2200+(i%3)*400);tom(110,t+i*.045,.015,'square',.05)}}
   };
   return {
     liga(){if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ctx=new A();const m=ctx.createDynamicsCompressor();m.connect(ctx.destination);gm=ctx.createGain();gf=ctx.createGain();gm.connect(m);gf.connect(m);ruido=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=ruido.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.mudo(mudo);timer=setInterval(agenda,60)}ctx.resume?.()},

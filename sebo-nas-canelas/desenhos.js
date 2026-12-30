@@ -131,14 +131,31 @@ window.A = (() => {
       case 'buraco':bola(c,0,-2,36,'#1b1230',3,11);c.fillStyle='#4a3b55';c.beginPath();c.ellipse(3,1,28,6,0,0,TAU);c.fill();break;
       case 'poca':f(c,o.lama?'#8fd8ff':'#6fbfe6',c=>{c.ellipse(0,-1,42,11,0,0,TAU)},2);linha(c,[[-20,-3],[-4,-3]],'#fff',3);linha(c,[[8,2],[18,2]],'#fff',3);break;
       case 'balaio':poli(c,'#2f7de0',[[-19,-20],[19,-20],[14,0],[-14,0]]);[[-10,-24],[4,-28],[13,-22]].forEach(([a,b],i)=>bola(c,a,b,9,['#ff4f9a','#ffd21f','#38c172'][i],2.4));break;
-      case 'carro':{const k=o.cor;c.translate(0,2);f(c,k,c=>{c.moveTo(-94,-20);c.quadraticCurveTo(-98,-50,-74,-54);c.lineTo(-52,-57);c.quadraticCurveTo(-36,-88,-14,-90);c.lineTo(28,-90);c.quadraticCurveTo(48,-88,62,-57);c.lineTo(84,-52);c.quadraticCurveTo(98,-46,95,-20);c.closePath()},3.5);
+      case 'carro':{const k=o.cor,z=o.zoa||'lave',feito=o.feito||o.lave,vid=z==='lave'?'#c9b48a':z==='cara'?'#bfa275':'#9fd3ef';c.translate(0,2);f(c,k,c=>{c.moveTo(-94,-20);c.quadraticCurveTo(-98,-50,-74,-54);c.lineTo(-52,-57);c.quadraticCurveTo(-36,-88,-14,-90);c.lineTo(28,-90);c.quadraticCurveTo(48,-88,62,-57);c.lineTo(84,-52);c.quadraticCurveTo(98,-46,95,-20);c.closePath()},3.5);
         c.fillStyle='#2a163322';c.fillRect(-92,-34,184,13);
-        f(c,o.lave?'#d9c9a5':'#c9b48a',c=>{c.moveTo(-42,-58);c.quadraticCurveTo(-30,-80,-12,-82);c.lineTo(3,-82);c.lineTo(3,-58);c.closePath()});f(c,'#c9b48a',c=>{c.moveTo(10,-58);c.lineTo(10,-82);c.lineTo(27,-82);c.quadraticCurveTo(42,-80,51,-58);c.closePath()});
-        if(!o.lave){c.fillStyle='#a3825555';[[-70,-44,12],[-30,-38,16],[30,-40,18],[70,-40,11]].forEach(([a,b,q])=>{c.beginPath();c.ellipse(a,b,q,5,0,0,TAU);c.fill()})}
-        if(o.lave)txt(c,'LAVE-ME',2,-41,20,'#fff');
+        const vt=c=>{c.moveTo(-42,-58);c.quadraticCurveTo(-30,-80,-12,-82);c.lineTo(3,-82);c.lineTo(3,-58);c.closePath()},vf=c=>{c.moveTo(10,-58);c.lineTo(10,-82);c.lineTo(27,-82);c.quadraticCurveTo(42,-80,51,-58);c.closePath()};
+        f(c,z==='lave'&&feito?'#d9c9a5':vid,vt);f(c,vid,vf);
+        if(z==='cone')for(const [a,b] of [[-24,-6],[22,30]])clip(c,a<0?vt:vf,()=>linha(c,[[a,-58],[b,-82]],'#ffffffaa',5));
+        if(z==='cara'){c.fillStyle='#8f744c66';[[-28,-66,7],[-6,-74,5],[22,-64,6],[40,-70,4]].forEach(([a,b,q])=>{c.beginPath();c.ellipse(a,b,q,3,0,0,TAU);c.fill()});
+          if(feito){const vd='#9fd3ef';clip(c,vt,()=>{linha(c,[[-31,-77],[-31,-73]],vd,3);linha(c,[[-22,-77],[-22,-73]],vd,3);c.beginPath();c.arc(-26,-70,9,.35,PI-.35);c.strokeStyle=vd;c.lineWidth=3;c.stroke()});
+            clip(c,vf,()=>{c.beginPath();c.arc(27,-70,9,0,TAU);c.strokeStyle=vd;c.lineWidth=2.6;c.stroke();bola(c,24,-73,1.6,vd,0);bola(c,30,-73,1.6,vd,0);c.beginPath();c.arc(27,-69,5,.2,PI-.2);c.stroke();bola(c,29,-63,2.6,'#ff8fb1',0,3.4)})}}
+        if(z==='lave'&&!feito){c.fillStyle='#a3825555';[[-70,-44,12],[-30,-38,16],[30,-40,18],[70,-40,11]].forEach(([a,b,q])=>{c.beginPath();c.ellipse(a,b,q,5,0,0,TAU);c.fill()})}
+        if(z==='lave'&&feito)txt(c,'LAVE-ME',2,-41,20,'#fff');
+        if(z==='cone'&&feito){c.save();c.translate(8,-90);c.rotate(-.1);poli(c,'#ff6b1f',[[-11,-4],[-3,-40],[3,-40],[11,-4]]);poli(c,'#fff',[[-8,-16],[-6,-27],[6,-27],[8,-16]],2);ret(c,-17,-7,34,8,'#ff6b1f',3);c.restore()}
         for(const q of [-56,58]){bola(c,q,-16,18,'#3b3444');bola(c,q,-16,8,'#d8d3df')}bola(c,88,-40,6,'#fff3b0');ret(c,-96,-46,7,12,'#e8362e',2);break}
       case 'cacamba':poli(c,'#ffb81f',[[-82,-60],[82,-60],[64,0],[-64,0]],3.5);c.fillStyle='#2a163322';c.fillRect(-66,-14,132,12);[[-50,-64],[-18,-70],[16,-66],[46,-68]].forEach(([a,b],i)=>poli(c,['#c9bfae','#b5533c','#a89f92','#b5533c'][i],[[a-20,-58],[a-8,b-6],[a+14,b],[a+22,-58]]));poli(c,'#ffb81f',[[-84,-62],[84,-62],[80,-50],[-80,-50]],3);txt(c,'DISK ENTULHO',0,-29,12,INK);break;
       case 'arvore':arvore(c,o,t);break;
+      case 'bicicleta':{const g=o.trr>0?t*26:0,roda=q=>{bola(c,q,-19,19,null,6);bola(c,q,-19,19,null,2);for(let i=0;i<3;i++){const a=g+i*PI/3+q;linha(c,[[q+Math.cos(a)*16,-19+Math.sin(a)*16],[q-Math.cos(a)*16,-19-Math.sin(a)*16]],'#fff',1.5)}};
+        roda(-28);roda(30);linha(c,[[-28,-19],[-8,-44],[20,-44],[0,-19],[-28,-19]],o.cor,5);linha(c,[[-8,-44],[-11,-52]],INK,4);ret(c,-22,-58,22,7,INK,3,0);linha(c,[[30,-19],[18,-56],[10,-60]],INK,5);linha(c,[[0,-19],[-9,0]],INK,3);
+        if(o.feito){c.save();c.translate(30,-30);c.rotate(o.trr>0?Math.sin(t*50)*.25:-.3);ret(c,-6,-9,12,17,'#fff',2,2);bola(c,0,-1,3,'#e8362e',0);c.restore();
+          if(o.trr>0)for(let i=0;i<3;i++)linha(c,[[44+i*6,-34+i*8],[54+i*6,-34+i*8]],'#fff',3)}break}
+      case 'carrinho':{const dorme=!(o.acorda>0);
+        pessoa(c,-58,0,{pele:'#a8683f',cabelo:'bone',bone:'#fff',cor:'#222',camisa:'#fff',calca:'#4a7ac0',pe:'#5a2f22',L:40,T:42,W:36},{pose:dorme?'parado':'procura',t,dir:1,e:dorme?'cansado':'susto'});
+        ret(c,-22,-62,70,48,'#fff',8);c.fillStyle='#ff4f9a';c.fillRect(-20,-46,66,9);txt(c,'PICOLÉ',13,-28,12,'#2456c4');ret(c,-26,-68,78,8,'#7fd6ff',4,2.6);
+        for(const q of [-8,34]){bola(c,q,-12,12,'#3b3444');bola(c,q,-12,5,'#d8d3df')}linha(c,[[48,-50],[64,-58]],INK,6);
+        const sq=o.acorda>3?1.25:1;c.save();c.translate(64,-58);c.scale(sq,sq);bola(c,0,0,7,'#e8362e');poli(c,'#ffd21f',[[5,-3],[18,-8],[18,8],[5,3]],2.4);c.restore();
+        if(dorme&&!o.feito)for(let i=0;i<3;i++){const q=(t*.7+i/3)%1;c.globalAlpha=1-q;txt(c,'z',-48+q*22,-108-q*30,10+q*8,'#fff');c.globalAlpha=1}
+        if(o.acorda>2.8)for(let i=0;i<3;i++)linha(c,[[86,-70+i*12],[100,-74+i*16]],'#fff',4);break}
       case 'orelhao':linha(c,[[0,0],[0,-90]],INK,13);linha(c,[[0,0],[0,-90]],'#8f88ad',7);ret(c,-14,-92,28,30,'#4a7ac0',3);linha(c,[[-8,-84],[-8,-66]],INK,6);f(c,'#ff7a1f',c=>{c.moveTo(-40,-76);c.bezierCurveTo(-52,-152,52,-152,40,-76);c.quadraticCurveTo(34,-100,0,-102);c.quadraticCurveTo(-34,-100,-40,-76)},3.5);f(c,'#ffffff66',c=>c.ellipse(-16,-120,9,5,-.6,0,TAU),0);break;
       case 'poste':linha(c,[[0,0],[0,-330]],INK,15);linha(c,[[0,0],[0,-330]],'#b9b2c4',9);linha(c,[[-34,-318],[34,-318]],INK,9);linha(c,[[0,-250],[46,-268]],INK,8);f(c,'#fff3b0',c=>c.ellipse(54,-266,16,8,-.2,0,TAU));break;
     }c.restore()}
