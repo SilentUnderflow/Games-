@@ -1,0 +1,98 @@
+@font-face{font-family:"Titan One";src:url(./fontes/titan-one.woff2) format("woff2");font-display:swap}
+:root{
+  --azul:#1559c4;--azul-claro:#4a9bf0;--ceu:#a9dcff;--ceu-alto:#3f9df0;
+  --grama:#5fb52a;--sol:#ffd21f;--laranja:#f57600;--tinta:#13294b;--linha:#b5cfee;--papel:#fff;--gelo:#eaf4ff;
+  --texto:Verdana,"DejaVu Sans",Geneva,Tahoma,sans-serif;--titulo:"Titan One","Trebuchet MS",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:light}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:var(--tinta);font:14px/1.6 var(--texto);overflow-x:clip;
+  background:linear-gradient(var(--ceu-alto),var(--ceu) 420px) var(--ceu)}
+img{display:block;max-width:100%}
+a{color:var(--azul)}
+a:hover{color:#b34700}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+[hidden]{display:none!important}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.largo{width:100%;max-width:980px;margin-inline:auto;padding-inline:14px}
+
+/* topo */
+.topo .largo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;padding-block:14px 12px}
+.logo-h{margin:0;font-size:inherit}
+.logo{display:inline-block;font:400 60px/1.1 var(--titulo);color:var(--sol);text-decoration:none;
+  -webkit-text-stroke:9px #0d3f96;paint-order:stroke fill;padding:0 6px;text-shadow:0 5px 0 #0a2f73}
+.logo:hover{color:#fff}
+.topo p{margin:4px 0 0;color:#06264f;font-weight:700}
+
+/* folha branca */
+.folha{background:var(--papel);border:3px solid #fff;outline:1px solid #6fa8df;border-radius:14px 14px 0 0;padding:14px;flex:1}
+@media(min-width:760px){.folha:not(.uma){display:grid;grid-template-columns:184px minmax(0,1fr);gap:16px;align-items:start}}
+
+/* caixas do lado */
+.caixa{border:1px solid var(--linha);border-radius:8px;overflow:hidden;margin-bottom:14px;background:var(--gelo)}
+.caixa h2{margin:0;padding:7px 12px;font:700 14px/1.4 var(--texto);color:#fff;background:linear-gradient(#3b86e6,var(--azul))}
+.caixa ul{list-style:none;margin:0;padding:6px}
+.cats button{width:100%;text-align:left;border:0;border-radius:5px;background:none;color:var(--azul);font:inherit;padding:8px;min-height:40px;cursor:pointer}
+.cats button:hover{background:#fff;text-decoration:underline}
+.cats button[aria-pressed=true]{background:var(--sol);color:var(--tinta);font-weight:700}
+#ultimos li a{display:flex;align-items:center;gap:8px;padding:5px 4px;font-size:13px;line-height:1.35}
+#ultimos img{width:48px;height:34px;object-fit:cover;border-radius:4px;flex:none}
+@media(max-width:759px){
+  .lado{display:contents}
+  .cats{display:flex;flex-wrap:wrap;gap:4px}
+  .cats button{width:auto;min-height:44px;padding:8px 11px;background:#fff;border:1px solid var(--linha)}
+  .folha:not(.uma){display:flex;flex-direction:column}
+  .folha main{display:contents}
+  .janela{order:-2}.caixa{order:-1;flex:none}
+  #ultimos ul{display:flex;flex-wrap:wrap;gap:0 10px}
+}
+
+/* janela do jogo do dia */
+.janela{border:3px solid var(--azul);border-radius:10px;margin-bottom:18px;background:var(--gelo);box-shadow:0 4px 0 #0d3f9626}
+.barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 12px;padding:7px 12px 9px;color:#fff;background:linear-gradient(#5aa6f5,#1f6ad6 45%,var(--azul))}
+.barra h1,.barra h2{margin:0;font:400 23px/1.2 var(--titulo)}
+.barra span{font-size:13px}
+.dentro{display:grid;gap:16px;padding:14px}
+@media(min-width:620px){.dentro{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center}}
+.tela{display:block;border:5px solid #fff;outline:1px solid #7fb0e4;border-radius:4px;overflow:hidden}
+.tela img{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 20%}
+.info p{margin:0 0 10px}
+.info h3{margin:0 0 6px;font:400 30px/1.1 var(--titulo);color:var(--azul);text-wrap:balance}
+.info .lide{font-size:17px;line-height:1.5}
+.info .dica{background:#fff6c9;border:1px solid #ecd36a;border-radius:6px;padding:8px 10px;font-size:13px}
+.acoes{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.acoes a:not(.botao){padding:10px 0}
+.botao{display:inline-block;padding:11px 22px 13px;border-radius:26px;border:2px solid #8a3a00;color:#fff;text-decoration:none;font:400 20px/1.2 var(--titulo);
+  background:linear-gradient(#d96400,#b84a00);box-shadow:inset 0 2px 0 #ffffff66,0 3px 0 #7a3300}
+.botao:hover{color:#fff;background:linear-gradient(#c65a00,#a34100)}
+.botao:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffffff40}
+.info .amanha{font-size:13px;margin:0}
+
+/* grade */
+.grupo h2,.texto h2{margin:0 0 12px;padding-bottom:4px;border-bottom:3px solid var(--sol);font:400 21px/1.2 var(--titulo);color:var(--azul)}
+.grade{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+@media(min-width:620px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.abrir{display:block;font-size:15px;line-height:1.35}
+.abrir img{width:100%;height:auto;aspect-ratio:11/7;object-fit:cover;object-position:50% 20%;border:4px solid #fff;outline:1px solid #7fb0e4;border-radius:4px;margin-bottom:8px}
+.abrir:hover img{outline:3px solid var(--laranja)}
+.jogo p{margin:2px 0 0;font-size:13px;line-height:1.5}
+.mais{display:inline-block;font-size:13px;padding:6px 0}
+
+/* páginas de texto */
+.trilha{margin:0 0 10px}
+.texto{font-size:15px;line-height:1.7;max-width:68ch;margin-bottom:26px}
+.texto h1{margin:0 0 10px;font:400 30px/1.15 var(--titulo);color:var(--azul)}
+.texto h2{margin-top:24px}
+.texto p{margin:0 0 12px}
+.texto ul{margin:0;padding-left:22px}
+.texto li{margin-bottom:6px}
+dl{margin:0;border:1px solid var(--linha);border-radius:8px;overflow:hidden}
+dl div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;padding:8px 12px}
+dl div:nth-child(odd){background:var(--gelo)}
+dt{font-weight:700}dd{margin:0}
+
+/* rodapé: o morro verde */
+.rodape{position:relative;background:var(--grama);border-top:4px solid #3f8a17}
+.rodape .largo{display:flex;flex-wrap:wrap;gap:0 22px;padding-block:14px 22px;color:#0c2f00}
+.rodape a{color:#0c2f00;padding:6px 0}
+.rodape span{padding:6px 0}
