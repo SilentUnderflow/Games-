@@ -23,6 +23,8 @@ window.Som = (() => {
       lead:'d5 . d5 f5 . d5 a4 - d5 . d5 f5 g5 f5 e5 d5 c5 . c5 e5 . c5 g4 - c5 . c5 e5 f5 e5 d5 c5 bb4 . bb4 d5 . bb4 f4 - bb4 d5 f5 - d5 - bb4 - a4 . a4 c#5 . e5 a5 - g5 f5 e5 - c#5 - a4 .'},
     horda_final:{bpm:176, acordes:'Em Em C D Em G Am B', arp:'0202', bat:'x.xxs.hhx.xxs.ss',
       lead:'e5 e5 . b4 e5 . g5 - f#5 e5 . b4 e5 - - . g5 g5 . e5 c5 . e5 - f#5 f#5 . d5 a4 - d5 - e5 e5 . b4 g5 . b5 - a5 g5 . d5 b4 - d5 - c5 . e5 . a5 - e5 - d#5 . f#5 . b5 - a5 f#5'},
+    loja:{bpm:100, acordes:'C Am Dm G C F G C', arp:'0121', bat:'x..h..x.s..h..h.',
+      lead:'e4 g4 c5 - . b4 a4 g4 a4 - c5 - e5 - . . f5 - e5 d5 - a4 d5 - b4 - d5 - g4 - . . g4 c5 e5 - . d5 c5 b4 a4 - c5 - f5 - - . d5 - b4 g4 - a4 b4 - c5 - g4 - c4 - . .'},
     chefe:{bpm:166, acordes:'Am Am Bb Bb Am F Dm E', arp:'0202', bat:'x.hxs.h.x.xxs.ss',
       lead:'a4 . a4 c5 b4 a4 e5 - a4 . a4 c5 e5 d#5 e5 - bb4 . bb4 d5 c5 bb4 f5 - bb4 . d5 f5 e5 d5 c5 bb4 a5 - g#5 a5 e5 - c5 - f5 - e5 c5 a4 - c5 - d5 - f5 - a5 g5 f5 - e5 d5 b4 - g#4 - b4 -'},
     vitoria:{bpm:132, acordes:'C F G C Am F G C', arp:'0121', bat:'x..hs..hx..hs.hh',
@@ -64,6 +66,7 @@ window.Som = (() => {
     }
   }
   const FX = {
+    moeda:t => { tom(1319, t, .05, 'square', .09, gFx); tom(1976, t + .05, .13, 'square', .09, gFx); },
     espada:t => chiado(t, .09, .25, gFx, 9000, 1500),
     acerto:t => { tom(320, t, .07, 'square', .16, gFx, 110); chiado(t, .05, .2, gFx, 4000); },
     morte:t => { tom(420, t, .22, 'square', .14, gFx, 50); chiado(t, .2, .2, gFx, 5000, 400); },

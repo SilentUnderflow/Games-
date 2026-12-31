@@ -93,16 +93,16 @@ window.CHEFES = {
 window.NIVEIS = {
   facil:{nome:'Fácil', desc:'Sete corações e monstros mais fracos. Vale 25% menos pontos.', vida:.75, coracoes:7, danoMax:1, danoExtra:0, horda:.8, vivos:.75, mana:1.35, folga:85, coracao:1.5, pontos:.75},
   normal:{nome:'Normal', desc:'Cinco corações. O desafio pensado para o jogo.', vida:1, coracoes:5, danoMax:9, danoExtra:0, horda:1, vivos:1, mana:1, folga:60, coracao:1, pontos:1},
-  dificil:{nome:'Difícil', desc:'Quatro corações e golpes mais fortes da fase 4 em diante. Vale 50% mais pontos.', vida:1.15, coracoes:4, danoMax:9, danoExtra:1, horda:1.2, vivos:1.15, mana:1, folga:55, coracao:.8, pontos:1.5}
+  dificil:{nome:'Difícil', desc:'Quatro corações e golpes mais fortes da fase 4 em diante. Vale 50% mais pontos.', vida:1.05, coracoes:4, danoMax:9, danoExtra:1, horda:1.2, vivos:1.15, mana:1, folga:55, coracao:.8, pontos:1.5}
 };
 window.FASES = [
   {vida:.75, dano:1, seg:40, meta:14, vivos:8, tiros:0, ritmo:70},
   {vida:1, dano:1, chefe:1, salas:[7,8], qtd:[2,4]},
   {vida:1.25, dano:1, chefe:1.4, salas:[7,9], qtd:[3,5]},
   {vida:1.1, dano:1, seg:60, meta:26, vivos:12, tiros:3, ritmo:55},
-  {vida:1.65, dano:1, chefe:2, salas:[8,9], qtd:[4,6]},
-  {vida:1.5, dano:1, seg:75, meta:36, vivos:14, tiros:4, ritmo:48},
-  {vida:1.7, dano:2, chefe:1, salas:[9,10], qtd:[4,6]}
+  {vida:1.85, dano:1, chefe:2.3, salas:[8,9], qtd:[4,6]},
+  {vida:1.7, dano:1, seg:75, meta:36, vivos:14, tiros:4, ritmo:48},
+  {vida:1.9, dano:2, chefe:1.15, salas:[9,10], qtd:[4,6]}
 ];
 // Quem pode vir em cada horda. A primeira só tem bicho que ataca de perto.
 window.HORDAS = {
@@ -123,6 +123,18 @@ window.RELIQUIAS = {
   espelho:{nome:'Espelho', desc:'Às vezes devolve o tiro para quem atirou.'},
   vampiro:{nome:'Presa', desc:'Às vezes derrotar um monstro cura você.'}
 };
+// Moedas: chance de cada monstro soltar uma, e quanto valem os montes maiores.
+window.MOEDAS = {monstro:.34, horda:.26, limiteHorda:12, pote:.2, bau:3, chefe:9, vitoriaHorda:6};
+// O que o Sapo vende entre as fases. peso: chance relativa; sobe: quanto o preço aumenta por fase.
+window.LOJA = {
+  cura:{nome:'Chá de ervas', desc:'Enche toda a vida.', preco:6, sobe:.5, peso:20},
+  coracao:{nome:'Coração extra', desc:'Mais um coração na vida máxima.', preco:17, sobe:1, peso:14},
+  bolha:{nome:'Bolha', desc:'Segura o próximo golpe.', preco:4, sobe:.3, peso:12},
+  essencia:{desc:'Duas essências para fundir.', preco:6, sobe:.3, peso:24},
+  reliquia:{preco:19, sobe:1, peso:26},
+  poder:{preco:15, sobe:1, peso:20}
+};
+window.LOJA_RENOVA = 3;
 // Coisas que caem de monstros e potes, além de essências e meio coração. peso: chance relativa.
 window.ITENS = {
   pocao:{nome:'Mana cheia', peso:13}, bolha:{nome:'Bolha', peso:6}, bomba:{nome:'Bomba', peso:8}, pena:{nome:'Pena veloz', peso:7}, ima:{nome:'Ímã', peso:4}

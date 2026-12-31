@@ -9,6 +9,23 @@ window.CORES = {
   v:'#b7e07a', m:'#f58fa6', a:'#c4822f' // v2
 };
 window.ESPELHADOS = {
+  sapo:`
+..kkkk..
+.keeeek.
+.kwwwekk
+.kwkkeee
+.kwkkeee
+keeeeeee
+keeeeeke
+kekkkkkk
+keevvvvv
+.kkevvvv
+.knnkkvv
+kennnnky
+kennyynk
+kkeNNnnn
+.kkeeekk
+.keeeek.`,
   heroi_frente:`
 ......kk
 .....krr
@@ -638,6 +655,15 @@ kRkkkkkk
   /* fim v2 */
 };
 window.INTEIROS = {
+  moeda:`
+..kkkk..
+.kyyyyk.
+kywwyyak
+kywyyaak
+kyyyyaak
+kyyyaaak
+.kaaaak.
+..kkkk..`,
   heroi_lado:`
 .....kkkk.......
 ....krrrrkk.....

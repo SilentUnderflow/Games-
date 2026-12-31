@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Cripta das Essências</title>
-<meta name="description" content="Jogo de masmorra em pixel art com som de 8 bits, em português. A pessoa explora salas, baús e itens sorteados a cada partida, luta com espada e funde essências de fogo, água, terra e ar para criar poderes. São sete fases: masmorras com chefão e três hordas, em que é preciso aguentar o tempo ou derrotar os monstros. Há monstros imunes a certos poderes e um livro com os monstros descobertos. Joga com teclado, mouse ou toque. Também conhecido como dungeon crawler, roguelike, jogo retrô ou bestiário.">
+<meta name="description" content="Jogo de masmorra em pixel art com som de 8 bits, em português. A pessoa explora salas, baús e itens sorteados a cada partida, luta com espada e funde essências de fogo, água, terra e ar para criar poderes. São sete fases: masmorras com chefão e três hordas, em que é preciso aguentar o tempo ou derrotar os monstros. As moedas compram melhorias em uma loja entre as fases. Há três dificuldades, monstros imunes a certos poderes e um livro de monstros. Joga com teclado, mouse ou toque. Também conhecido como dungeon crawler ou roguelike.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jacquard+12&family=VT323&family=Silkscreen&display=swap">
 <style>
@@ -29,6 +29,11 @@ kbd{font:inherit;color:var(--tinta);background:var(--caixa);padding:0 7px;box-sh
 .painel{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;padding:12px;background:#1b1226d9}
 #p-titulo{background:none;align-content:space-between;justify-items:center;padding:clamp(4px,2vh,28px) 12px clamp(10px,3vh,32px)}
 #p-titulo h2{margin:0;font:400 clamp(44px,min(12vw,13vh),104px)/.9 "Jacquard 12",serif;text-align:center;text-wrap:balance;text-shadow:0 4px var(--preto),4px 0 var(--preto),-4px 0 var(--preto),0 -4px var(--preto),0 8px var(--rubi)}
+#loja-titulo:focus{outline:0}#loja-moedas{display:flex;align-items:center;gap:8px;font-size:32px;line-height:1;color:var(--ouro)}
+#loja-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin-bottom:16px}
+#loja-lista button{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:10px 12px 14px;min-height:92px}
+#loja-lista b{display:block;font-weight:400;font-size:24px;line-height:1;color:var(--ouro)}#loja-lista i{font-style:normal;display:flex;align-items:center;gap:5px;font-size:26px}
+#loja-msg{min-height:25px}#loja-seguinte{margin:0;text-align:center;color:var(--fraca)}
 #niveis{display:grid;gap:14px}#niveis button{display:grid;gap:4px;text-align:left;padding:12px 16px 14px}#niveis b{font-size:28px;font-weight:400;line-height:1;color:var(--ouro)}#niveis .uso{background:#5a2638}
 .menu{display:grid;gap:12px;justify-items:center}
 #p-titulo p{margin:0;padding:0 10px;background:var(--preto)}#p-titulo p:empty{display:none}
@@ -135,6 +140,13 @@ dt{color:var(--fraca)}dd{margin:0;font-size:30px;line-height:1.1}
     <p id="fus-dica"></p>
     <details id="grim"><summary>Grimório: <span id="grim-n"></span></summary><ul id="grimorio"></ul></details>
   </div></section>
+  <section class="painel" id="p-loja" hidden><div class="caixa">
+    <div class="topo"><span id="loja-sapo"></span><h2 id="loja-titulo" tabindex="-1" data-foco>Loja do Sapo</h2><span id="loja-moedas"></span></div>
+    <p id="loja-msg" role="status"></p>
+    <div id="loja-lista"></div>
+    <div class="acoes"><button class="forte" id="loja-segue" type="button">Próxima fase</button><button id="loja-renova" type="button"></button><button id="loja-sair" type="button">Salvar e sair</button></div>
+    <p id="loja-seguinte"></p>
+  </div></section>
   <section class="painel" id="p-nivel" hidden><div class="caixa">
     <div class="topo"><h2>Dificuldade</h2><button id="nivel-volta" type="button">Voltar</button></div>
     <p id="nivel-aviso">Começar outra partida apaga a que está salva.</p>
@@ -164,6 +176,7 @@ dt{color:var(--fraca)}dd{margin:0;font-size:30px;line-height:1.1}
       <li><b>Ache a fraqueza.</b> Número amarelo é dano dobrado: água apaga fogo, choque vence água, vento vence terra e luz vence sombra.</li>
       <li><b>Troque de poder.</b> Alguns monstros são imunes a certos poderes: fogo não machuca bicho de fogo. A espada sempre funciona.</li>
       <li><b>Consulte o livro.</b> Ele guarda os monstros que você encontrou e as fraquezas e imunidades que você já viu.</li>
+      <li><b>Junte moedas.</b> Monstros, potes, baús e chefões soltam moedas para gastar na Loja do Sapo, que abre entre as fases.</li>
       <li><b>Cuide da mana.</b> Ela volta sozinha, e mais rápido quando a espada acerta.</li>
       <li class="pc"><b>Teclado:</b> setas ou WASD andam, espaço ou J usa a espada, K ou X lança o poder, E abre a Fusão, Q troca o poder, B abre o livro, P pausa.</li>
       <li class="cel"><b>Toque:</b> alavanca à esquerda para andar; Espada, Poder, Trocar e Fusão à direita. Segurar Espada continua atacando.</li>

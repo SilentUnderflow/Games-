@@ -47,7 +47,7 @@ const ICONE = {}, ICONE_URL = {};
 function cortaIcones(folha) {
   ICONES_ORDEM.forEach((id, n) => { const c = novaTela(16, 16); c.getContext('2d').drawImage(folha, -(n % 8) * 16, -(n >> 3) * 16); ICONE[id] = c; });
   ICONE.ar = D.ic_ar; ICONE.eletrico = D.ic_eletrico; ICONE.espada_luz = D.ic_espada_luz; ICONE.argila = D.pote; ICONE.coracao = D.coracao;
-  for (const id of [...Object.keys(ITENS), 'trevo', 'coroa', 'espelho', 'vampiro', 'livro']) ICONE[id] = D[id] ?? D.pote;
+  for (const id of [...Object.keys(ITENS), 'trevo', 'coroa', 'espelho', 'vampiro', 'livro', 'sapo', 'moeda']) ICONE[id] = D[id] ?? D.pote;
   for (const id in ICONE) ICONE_URL[id] = ICONE[id].toDataURL();
 }
 
@@ -58,7 +58,7 @@ let modo = 'titulo';   // titulo | jogo | pausa | fusao | fim
 let quadro = 0, treme = 0, clarao = 0, passagem = null, aviso = null, congela = 0;
 const tecla = {}; const mouse = {x:0, y:0, quando:-999, esq:false, dir:false}; const dedo = {x:0, y:0, ativo:false, espada:false, magia:false};
 
-const heroiNovo = () => ({x:136, y:120, vida:10, max:10, mana:100, manaMax:100, dir:'s', ang:Math.PI / 2, inv:0, corte:0, espera:0, escudo:0, anjo:0, anda:0,
+const heroiNovo = () => ({moedas:0, x:136, y:120, vida:10, max:10, mana:100, manaMax:100, dir:'s', ang:Math.PI / 2, inv:0, corte:0, espera:0, escudo:0, anjo:0, anda:0,
   ess:{fogo:0, agua:0, terra:0, ar:0}, poderes:[], uso:0, reliquias:[]});
 
 const FASES_N = FASES.length;
@@ -157,6 +157,7 @@ function vaiFase(n) {
 function atualizaPartida(p) {
   if (!p?.h || !Array.isArray(p.salas) || !p.salas.length) return null;
   p.h = {...heroiNovo(), ...p.h, ess:{fogo:0, agua:0, terra:0, ar:0, ...p.h.ess}};
+  p.h.moedas = Math.max(0, p.h.moedas | 0);
   p.h.poderes = p.h.poderes.filter(x => PODERES[x]); p.h.reliquias = p.h.reliquias.filter(x => RELIQUIAS[x]); p.h.uso = limita(p.h.uso | 0, 0, Math.max(0, p.h.poderes.length - 1));
   if (!Array.isArray(p.fases)) {
     if (![0, 1, 2].includes(p.andar)) return null;
@@ -166,6 +167,7 @@ function atualizaPartida(p) {
   if (p.fases.length !== FASES_N || !p.fases[p.fase] || p.fases.some(f => !ANDARES[f.andar])) return null;
   p.andar = p.fases[p.fase].andar; const f = p.fases[p.fase];
   f.bichos = (f.bichos ?? []).filter(b => MONSTROS[b]); if (!f.bichos.length) f.bichos = f.t === 'horda' ? HORDAS[p.fase].slice() : ANDARES[f.andar].bichos.slice();
+  if (p.loja) { p.loja.ofertas = (Array.isArray(p.loja.ofertas) ? p.loja.ofertas : []).filter(ofertaValida); if (p.fase >= FASES_N - 1) p.loja = null; }
   return p;
 }
 function salva() { if (R) guarda.poe('partida', R); }
@@ -267,7 +269,7 @@ function atualizaHorda() {
 function venceHorda() {
   const s = S.s, h = R.h; S.horda.fim = true; s.vencida = s.limpa = s.escada = true;
   for (const e of S.bichos) { e.morto = true; faisca(e.x, e.y - 6, '#cbbfb4', 8); } S.tiros = S.tiros.filter(t => t.meu); S.zonas = S.zonas.filter(z => z.meu); S.vento = null;
-  h.vida = Math.min(h.max, h.vida + 4); faisca(h.x, h.y - 6, '#8fdc62', 18); R.pontos += 300 * (R.fase + 1);
+  soltaMoedas(MOEDAS.vitoriaHorda, 136, 128); h.vida = Math.min(h.max, h.vida + 4); faisca(h.x, h.y - 6, '#8fdc62', 18); R.pontos += 300 * (R.fase + 1);
   for (const x of [104, 168]) solta(essenciaQueFalta(), x, 112);
   const p = pisaveis().filter(p => dist(p, h) > 34 && Math.hypot(p.x - 136, p.y - 90) > 24).sort((a, b) => Math.hypot(a.x - 136, a.y - 58) - Math.hypot(b.x - 136, b.y - 58))[0] ?? {x:136, y:61};
   s.bau = {x:p.x, y:p.y}; Som.fx('abre'); Som.fx('vida'); Som.musica(ANDARES[R.andar].musica);
@@ -330,11 +332,14 @@ function mata(e) {
   else if (!e.cria) sorteiaQueda(e);
 }
 function sorteiaQueda(e) { // o que um monstro deixa cair
-  const h = R.h, H = S.horda, ouro = h.reliquias.includes('ouro') ? .13 : 0, falta = h.vida < h.max / 2;
+  const h = R.h, H = S.horda;
+  if (Math.random() < (H ? MOEDAS.horda : MOEDAS.monstro) && (!H || (S.s.moedas ?? 0) < MOEDAS.limiteHorda)) { S.s.moedas = (S.s.moedas ?? 0) + 1; soltaMoedas(1, e.x, e.y); }
+  const ouro = h.reliquias.includes('ouro') ? .13 : 0, falta = h.vida < h.max / 2;
   if (Math.random() < (H ? .03 : .045) + ouro && (S.s.soltou ?? 0) < (H ? 2 : 3)) { S.s.soltou = (S.s.soltou ?? 0) + 1; solta(BASES.includes(e.tipo) && Math.random() < .6 ? e.tipo : sorteia(BASES), e.x, e.y); return; }
   if (Math.random() < (falta ? .17 : .08) * nivel().coracao) { solta('meio', e.x, e.y); return; }
   if (Math.random() < (H ? .13 : .11)) solta(itemSorteado(), e.x, e.y);
 }
+function soltaMoedas(v, x, y) { for (; v > 0; v -= 3) { solta('moeda', x + rnd(-10, 10), y + rnd(-6, 6)); S.s.itens.at(-1).v = Math.min(3, v); } }
 function itemSorteado() { const p = {}; for (const k in ITENS) p[k] = ITENS[k].peso; if (S.s.itens.length < 2) delete p.ima; if (S.bichos.length < 2) p.bomba = 2; return pesado(p); }
 function solta(t, x, y) { // cai no chão a pé mais perto, nunca em cima de poço ou dentro de pedra
   x = limita(x, 24, L - 24); y = limita(y, 28, 156);
@@ -373,7 +378,7 @@ function espada() {
 }
 function quebra(i, j) {
   if (S.b[j]?.[i] !== 'P') return; S.b[j][i] = '.'; S.s.quebrados.push([i, j]); S.fundo = desenhaSala(S.s, S.b);
-  const x = i * T + 8, y = j * T + 10; faisca(x, y, '#c17a5d', 10); faisca(x, y, '#3f86e0', 3); Som.fx('pote');
+  const x = i * T + 8, y = j * T + 10; faisca(x, y, '#c17a5d', 10); faisca(x, y, '#3f86e0', 3); Som.fx('pote'); if (Math.random() < MOEDAS.pote) soltaMoedas(1, x, y);
   const s = Math.random(); if (s < .06) solta(sorteia(BASES), x, y); else if (s < .24) solta('meio', x, y); else if (s < .38) solta(itemSorteado(), x, y); else R.h.mana = Math.min(R.h.manaMax, R.h.mana + 5);
 }
 
@@ -576,7 +581,7 @@ function passo() {
 function muda(s, dx, dy, lado) { const nova = salaEm(s.x + dx, s.y + dy); if (!nova) return;  const velho = S.fundo; entra(nova, lado); passagem = {t:0, velho, dx, dy}; Som.fx('porta'); }
 function salaLimpa() {
   const s = S.s; s.limpa = true; S.fundo = desenhaSala(s, S.b); Som.fx('abre'); R.pontos += 25;
-  if (s.tipo === 'chefe') { s.escada = true; const h = R.h; s.itens.push({t:'coracao', x:104, y:92}); [0, 1].forEach(i => s.itens.push({t:essenciaQueFalta(), x:160 + i * 18, y:112})); Som.musica(ANDARES[R.andar].musica); avisa('Vitória!', R.fase < FASES_N - 1 ? 'A escada apareceu no centro' : 'O tesouro espera no centro'); S.fundo = desenhaSala(s, S.b); }
+  if (s.tipo === 'chefe') { s.escada = true; const h = R.h; if (R.fase < FASES_N - 1) soltaMoedas(MOEDAS.chefe, 100, 122); s.itens.push({t:'coracao', x:104, y:92}); [0, 1].forEach(i => s.itens.push({t:essenciaQueFalta(), x:160 + i * 18, y:112})); Som.musica(ANDARES[R.andar].musica); avisa('Vitória!', R.fase < FASES_N - 1 ? 'A escada apareceu no centro' : 'O tesouro espera no centro'); S.fundo = desenhaSala(s, S.b); }
   else if (s.tipo === 'luta' || s.tipo === 'cilada') { const p = pisaveis().sort((a, b) => Math.hypot(a.x - 136, a.y - 90) - Math.hypot(b.x - 136, b.y - 90))[0] ?? R.h;
     if (s.tipo === 'cilada') { s.bau = {x:p.x, y:p.y}; avisa('Baú escondido!', 'Você limpou a cilada'); }
     else if (Math.random() < .32) solta(essenciaQueFalta(), p.x, p.y); else if (Math.random() < .5) solta(itemSorteado(), p.x, p.y); }
@@ -594,7 +599,7 @@ const receitasNovas = () => Object.entries(RECEITAS).filter(([, r]) => !R.h.pode
 function abreBau(x, y, tipo = conteudoBau()) {
   const s = S.s; if (s.bau) s.bau.usado = true; else s.usado = true;
   if (tipo === 'mimico') { s.mimico = {x, y:y + (s.bau ? 0 : 6)}; if (!s.bau) s.quebrados.push([8, 4]); else s.bau = null; S.b = montaBlocos(s); if (s.tipo !== 'horda') s.limpa = false; S.fundo = desenhaSala(s, S.b); nasceMimico(s); Som.fx('chefe'); sacode(6); avisa('É um Mímico!', 'Esse baú tem dentes'); salva(); return; }
-  Som.fx('bau'); faisca(x, y - 8, '#ffd964', 24, 2.4); premio(tipo, x, y); R.pontos += 50; S.fundo = desenhaSala(s, S.b); salva();
+  Som.fx('bau'); faisca(x, y - 8, '#ffd964', 24, 2.4); premio(tipo, x, y); soltaMoedas(MOEDAS.bau, x, y + 26); R.pontos += 50; S.fundo = desenhaSala(s, S.b); salva();
 }
 function nasceMimico(s) { poeBicho('mimico', s.mimico, {nasce:24}); S.bichos.at(-1).r = 7; }
 function premio(tipo, x, y) {
@@ -607,6 +612,7 @@ function premio(tipo, x, y) {
 function pega(it) {
   const h = R.h;
   if (it.t === 'meio') { if (h.vida >= h.max) return; h.vida = Math.min(h.max, h.vida + 1); Som.fx('vida'); }
+  else if (it.t === 'moeda') { h.moedas += it.v || 1; Som.fx('moeda'); texto(h.x, h.y - 18, '+' + (it.v || 1), '#ffd964'); }
   else if (it.t === 'coracao') { h.max = Math.min(18, h.max + 2); h.vida = Math.min(h.max, h.vida + 6); Som.fx('vida'); avisa('Coração extra', 'Sua vida máxima aumentou', 'coracao'); }
   else if (ITENS[it.t]) {
     texto(h.x, h.y - 18, ITENS[it.t].nome, '#ffd964'); Som.fx('item');
@@ -620,8 +626,48 @@ function pega(it) {
 }
 function desce() {
   R.pontos += 500; if (R.fase >= FASES_N - 1) { acaba(true); return; }
-  vaiFase(R.fase + 1); passagem = {t:0, preto:1}; Som.fx('porta');
+  R.loja = {ofertas:sorteiaLoja()}; Som.fx('porta'); abreLoja(); salva();
 }
+
+// ---------- loja entre as fases ----------
+const precoDe = k => Math.round(LOJA[k].preco + LOJA[k].sobe * R.fase);
+const ofertaValida = o => LOJA[o?.k] && o.preco > 0 && (o.k !== 'reliquia' || RELIQUIAS[o.id]) && (o.k !== 'essencia' || BASES.includes(o.id)) && (o.k !== 'poder' || RECEITAS[o.receita] === o.id);
+function sorteiaLoja() { // quatro ofertas diferentes; a primeira é sempre uma das baratas
+  const h = R.h, lista = [];
+  const poe = k => { const o = {k, preco:precoDe(k)}, tem = id => lista.some(x => x.id === id);
+    if (k === 'essencia') o.id = sorteia(BASES.filter(b => !tem(b)));
+    if (k === 'reliquia') o.id = sorteia(Object.keys(RELIQUIAS).filter(r => !h.reliquias.includes(r) && !tem(r)));
+    if (k === 'poder') { const r = sorteia(receitasNovas().filter(([, r]) => !tem(r))); if (r) [o.receita, o.id] = r; }
+    if (['essencia', 'reliquia', 'poder'].includes(k) ? !o.id : lista.some(x => x.k === k)) return; lista.push(o); };
+  poe(h.vida < h.max ? 'cura' : sorteia(['bolha', 'essencia']));
+  const pesos = Object.fromEntries(Object.entries(LOJA).map(([k, v]) => [k, v.peso])); if (h.max >= 18) delete pesos.coracao;
+  for (let i = 0; i < 80 && lista.length < 4; i++) poe(pesado(pesos));
+  return lista;
+}
+const figuraOferta = o => ({cura:'pocao', coracao:'coracao', bolha:'bolha'})[o.k] ?? o.id;
+const nomeOferta = o => o.k === 'reliquia' ? RELIQUIAS[o.id].nome : o.k === 'poder' ? 'Poder: ' + PODERES[o.id].nome : o.k === 'essencia' ? 'Essência: ' + PODERES[o.id].nome : LOJA[o.k].nome;
+const textoOferta = o => o.k === 'reliquia' ? RELIQUIAS[o.id].desc : o.k === 'poder' ? PODERES[o.id].desc : LOJA[o.k].desc;
+function semUso(o) { const h = R.h; return o.vendido ? 'Vendido' : o.k === 'cura' && h.vida >= h.max ? 'Vida cheia' : o.k === 'bolha' && h.bolha ? 'Já tem' : o.k === 'coracao' && h.max >= 18 ? 'No máximo' : o.k === 'reliquia' && h.reliquias.includes(o.id) || o.k === 'poder' && h.poderes.includes(o.id) ? 'Já tem' : ''; }
+function abreLoja() { modo = 'loja'; soltaTudo(); aviso = null; Som.musica('loja'); $('loja-msg').textContent = 'Boas compras! Tudo fresquinho, direto da lagoa.'; desenhaLoja(); mostra('p-loja'); }
+function desenhaLoja() {
+  const h = R.h, foco = document.activeElement?.id, f = R.fases[R.fase + 1], meio = n => String(n / 2).replace('.', ',');
+  $('loja-sapo').innerHTML = img('sapo', 64); $('loja-moedas').innerHTML = img('moeda', 32) + `<span>${h.moedas}</span>`; $('loja-moedas').title = h.moedas + ' moedas';
+  $('loja-lista').innerHTML = R.loja.ofertas.map((o, i) => { const x = semUso(o); return `<button type="button" id="oferta-${i}" data-oferta="${i}" ${x || h.moedas < o.preco ? 'disabled' : ''}>${img(figuraOferta(o), 48)}<span><b>${nomeOferta(o)}</b>${textoOferta(o)}</span><i>${x || img('moeda', 24) + (o.preco | 0)}</i></button>`; }).join('');
+  $('loja-renova').textContent = `Trocar ofertas (${LOJA_RENOVA})`; $('loja-renova').disabled = h.moedas < LOJA_RENOVA;
+  $('loja-seguinte').textContent = `A seguir, fase ${R.fase + 2} de ${FASES_N}: ${(f.t === 'horda' ? 'Horda, ' : '') + ANDARES[f.andar].nome}. Vida: ${meio(h.vida)} de ${meio(h.max)} corações.`;
+  if (/^(oferta|loja)-/.test(foco ?? '')) { const b = $(foco); (b && !b.disabled ? b : $('loja-titulo')).focus({preventScroll:true}); }
+}
+function compra(i) {
+  const h = R.h, o = R.loja?.ofertas[i]; if (modo !== 'loja' || !o || semUso(o) || h.moedas < o.preco) return false;
+  h.moedas -= o.preco; o.vendido = 1;
+  if (o.k === 'cura') h.vida = h.max; else if (o.k === 'bolha') h.bolha = 1; else if (o.k === 'coracao') { h.max += 2; h.vida = Math.min(h.max, h.vida + 2); }
+  else if (o.k === 'essencia') { h.ess[o.id] += 2; ganhaPoder(o.id, !h.poderes.length); }
+  else if (o.k === 'reliquia') { h.reliquias.push(o.id); if (o.id === 'bateria') h.manaMax = h.mana = 150; }
+  else { conhecidas.add(o.receita); guarda.poe('receitas', [...conhecidas]); ganhaPoder(o.id, true); }
+  Som.fx(o.k === 'cura' || o.k === 'coracao' ? 'vida' : o.k === 'poder' ? 'fusao' : 'bau'); $('loja-msg').textContent = 'Comprado: ' + nomeOferta(o) + '. Bom proveito!'; desenhaLoja(); salva(); return true;
+}
+function renovaLoja() { if (modo !== 'loja' || R.h.moedas < LOJA_RENOVA) return; R.h.moedas -= LOJA_RENOVA; R.loja.ofertas = sorteiaLoja(); Som.fx('abre'); $('loja-msg').textContent = 'Olha só o que achei no fundo da mochila.'; desenhaLoja(); salva(); }
+function saiLoja() { if (modo !== 'loja') return; R.loja = null; modo = 'jogo'; soltaTudo(); vaiFase(R.fase + 1); passagem = {t:0, preto:1}; Som.fx('porta'); mostra(null); }
 function atualizaTiros() {
   const h = R.h;
   for (const t of S.tiros) {
@@ -787,6 +833,7 @@ function desenhaItem(it) {
   const y = Math.round(it.y - 11 + Math.sin(quadro / 14 + it.x) * 2), x = Math.round(it.x);
   g.fillStyle = 'rgba(20,10,30,.4)'; g.fillRect(x - 4, Math.round(it.y) + 2, 8, 2);
   if (it.t === 'meio') { g.drawImage(D.coracao, 0, 0, 16, 16, x - 5, y, 10, 10); return; }
+  if (it.t === 'moeda') { const w = [8, 6, 2, 6][calmo ? 0 : Math.floor(quadro / 9) % 4]; if (it.v > 1) g.drawImage(D.moeda, x - 7, y + 4); g.drawImage(D.moeda, x - w / 2, y + 2, w, 8); return; }
   g.drawImage(it.t === 'coracao' ? D.coracao : ICONE[it.t], x - 8, y - 4); if (quadro % 40 < 6) { g.fillStyle = '#fff'; g.fillRect(x + 4, y - 3, 1, 3); g.fillRect(x + 3, y - 2, 3, 1); }
 }
 
@@ -838,6 +885,7 @@ function desenhaPainel() {
   const id = h.poderes[h.uso]; g.fillStyle = '#1b1226'; g.fillRect(98, 5, 22, 22); g.fillStyle = id ? '#ffd964' : '#54496b'; g.fillRect(98, 5, 22, 1); g.fillRect(98, 26, 22, 1); g.fillRect(98, 5, 1, 22); g.fillRect(119, 5, 1, 22);
   if (id) { if (h.mana < PODERES[id].custo) g.globalAlpha = .35; g.drawImage(ICONE[id], 101, 8); g.globalAlpha = 1; if (h.espera > 0) { g.fillStyle = 'rgba(27,18,38,.7)'; g.fillRect(99, 6, 20, Math.round(20 * Math.min(1, h.espera / PODERES[id].espera))); } }
   BASES.forEach((b, i) => { const x = 126 + i * 26; g.globalAlpha = h.ess[b] ? 1 : .35; g.drawImage(ICONE[b], x, 7); g.globalAlpha = 1; escreve(h.ess[b], x + 17, 22, h.ess[b] ? '#f6eedb' : '#8d8299'); });
+  g.drawImage(D.moeda, 3, HUD + 4); escreve(h.moedas, 14, HUD + 11, '#ffd964');
   // mapa: nas hordas não há salas, então mostra a fase
   if (R.fases[R.fase].t === 'horda') { escreve((R.fase + 1) + '/' + FASES_N, 250, 18, '#c5b6cf', 'center'); return; }
   const xs = R.salas.map(s => s.x), ys = R.salas.map(s => s.y), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, at = R.salas[R.em];
@@ -868,10 +916,11 @@ const silhueta2 = () => BRANCO.rei_escuro ??= silhueta(D.rei, '#4a2a55');
 // ---------- telas em HTML ----------
 const img = (id, t = 32) => `<img src="${ICONE_URL[id]}" width="${t}" height="${t}" alt="">`;
 const toque = () => document.body.classList.contains('toque');
-function mostra(id) { for (const p of ['p-titulo', 'p-fusao', 'p-pausa', 'p-fim', 'p-ajuda', 'p-livro', 'p-nivel']) if ($(p)) $(p).hidden = p !== id; document.body.dataset.modo = modo; if (id) $(id).querySelector('[data-foco]:not([hidden])')?.focus({preventScroll:true}); else tela.focus({preventScroll:true}); }
+function mostra(id) { for (const p of ['p-titulo', 'p-fusao', 'p-pausa', 'p-fim', 'p-ajuda', 'p-livro', 'p-nivel', 'p-loja']) if ($(p)) $(p).hidden = p !== id; document.body.dataset.modo = modo; if (id) $(id).querySelector('[data-foco]:not([hidden])')?.focus({preventScroll:true}); else tela.focus({preventScroll:true}); }
 function vaiTitulo() { modo = 'titulo'; const p = guarda.le('partida', null); $('continuar').hidden = !p?.h?.vida; $('recorde').textContent = recorde ? 'Recorde: ' + recorde + ' pontos' : ''; Som.musica('titulo'); mostra('p-titulo'); }
 function continua() {
   const p = atualizaPartida(guarda.le('partida', null)), s = p?.salas[p.em]; if (!s) { guarda.tira('partida'); return vaiTitulo(); } R = p;
+  if (R.loja) { S = null; abreLoja(); return; }
   const h = R.h, {x, y} = h, guardado = s.itens, porta = ['n', 's', 'o', 'l'].find(l => s.portas[{n:'s', s:'n', o:'l', l:'o'}[l]]) ?? null, naPorta = !s.limpa || s.tipo === 'luta' || s.tipo === 'cilada' || s.tipo === 'potes';
   modo = 'jogo'; entra(s, naPorta ? porta : null); s.itens = guardado;
   if (s.limpa) { if (x > 20 && x < L - 20 && y > 24 && y < 160 && !heroiBloq(x, y)) { h.x = x; h.y = y; } else if (!naPorta && ['bau', 'fonte', 'chefe'].includes(s.tipo)) { h.y = 130; garanteLugar(h); } }
@@ -976,6 +1025,8 @@ let nivelDe = 'p-titulo';
 $('niveis').innerHTML = Object.entries(NIVEIS).map(([id, n]) => `<button type="button" id="n-${id}" data-nivel="${id}"><b>${n.nome}</b><span>${n.desc}</span></button>`).join('');
 function escolheNivel(de) { nivelDe = de; for (const b of $('niveis').children) { const u = b.dataset.nivel === (NIVEIS[opcoes.nivel] ? opcoes.nivel : 'normal'); b.toggleAttribute('data-foco', u); b.classList.toggle('uso', u); } $('nivel-aviso').hidden = de !== 'p-titulo' || $('continuar').hidden; Som.fx('menu'); mostra('p-nivel'); }
 $('niveis').addEventListener('click', e => { const b = e.target.closest('[data-nivel]'); if (!b) return; opcoes.nivel = b.dataset.nivel; guarda.poe('opcoes', opcoes); novaPartida(); mostra(null); });
+$('loja-lista').addEventListener('click', e => { const b = e.target.closest('[data-oferta]'); if (b) compra(+b.dataset.oferta); });
+$('loja-renova').addEventListener('click', renovaLoja); $('loja-segue').addEventListener('click', saiLoja); $('loja-sair').addEventListener('click', () => { salva(); vaiTitulo(); });
 $('nivel-volta').addEventListener('click', () => mostra(nivelDe));
 $('novo').addEventListener('click', () => { Som.iniciar(); escolheNivel('p-titulo'); });
 $('continuar').addEventListener('click', () => { Som.iniciar(); continua(); });
@@ -1010,6 +1061,6 @@ folha.onload = () => {
 };
 folha.src = ICONES_PNG;
 // usado nos testes automáticos
-window.__cripta = {get R() { return R; }, get S() { return S; }, get modo() { return modo; }, passo, desenha, tecla, mouse, funde, escolhe, abreFusao, volta, novaPartida, entra, desce, solta, ganhaPoder, magia, espada, alcance, poeBicho, pisaveis, LANCA, muda, acaba, salaEm, criaAndar,
+window.__cripta = {compra, renovaLoja, saiLoja, sorteiaLoja, abreLoja, get R() { return R; }, get S() { return S; }, get modo() { return modo; }, passo, desenha, tecla, mouse, funde, escolhe, abreFusao, volta, novaPartida, entra, desce, solta, ganhaPoder, magia, espada, alcance, poeBicho, pisaveis, LANCA, muda, acaba, salaEm, criaAndar,
   vaiFase, criaFases, geraSala, ligacao, montaBlocos, heroiBloq, fere, mata, machuca, pega, abreBau, conteudoBau, premio, venceHorda, continua, salva, vaiTitulo, abreLivro, fechaLivro, imagemDe, itemSorteado, atualizaPartida, IA, LUTA, D, ICONE};
 }
