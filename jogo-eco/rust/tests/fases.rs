@@ -1,99 +1,93 @@
-//! Prova que cada fase tem solução e que não dá para terminar sem usar ecos.
-use eco::{fases::*, mundo::*};
-use std::collections::HashSet;
-
-fn grava(f: &Fase, ecos: &[Trilha], atos: &[Ato]) -> (Trilha, Fim, usize) {
-    let (mut s, mut r, mut t) = (Estado::novo(f), Robo::default(), vec![Estado::novo(f).quadro()]);
-    while s.t < TICKS {
-        let (e, fim) = r.decide(atos, &s);
-        if fim && s.chao { return (t, Fim::Nada, s.t); }
-        let o = s.passo(f, ecos, e);
-        t.push(s.quadro());
-        if o != Fim::Nada { return (t, o, s.t); }
-    }
-    (t, Fim::Nada, s.t)
-}
+//! Prova que cada fase tem solução, que ela aguenta atrasos e que não dá para terminar sem usar ecos.
+mod comum;
+use comum::*;
+use eco::fases::*;
 
 #[test]
 fn todas_tem_solucao() {
     let mut ruins = 0;
     for (n, f) in FASES.iter().enumerate() {
-        let mut ecos = vec![];
-        for (k, a) in f.solucao.iter().enumerate() {
-            let (t, fim, dur) = grava(f, &ecos, a);
-            let p = t.last().unwrap().p;
-            let ultimo = k + 1 == f.solucao.len();
-            println!("fase {} gravação {k}: {fim:?} em {:.2}s, parou em {:.2?}", n + 1, dur as f32 / 60.0, p);
-            if ultimo && (fim != Fim::Saida || dur as f32 / 60.0 > f.tempo + 0.01) || !ultimo && matches!(fim, Fim::Saida | Fim::Agua) { println!("   ^^^ RUIM"); ruins += 1; }
-            ecos.push(t);
+        assert!(f.meta == f.solucao.len() - 1 && f.meta <= f.limite && f.limite <= 4 && f.objs.len() <= 8);
+        let (w, h) = f.tamanho();
+        assert!(w <= 21 && h <= 7 && f.mapa.iter().all(|l| l.len() as i32 == w), "mapa da fase {}", n + 1);
+        match resolve(f, &solucao(f)) {
+            Ok(t) => {
+                let par = t.last().unwrap() * 1.35;
+                let ok = t.iter().all(|s| *s <= 11.0) && (f.tempo - par).abs() <= 0.5;
+                println!("fase {:2}: {t:.2?} tempo {} (1,35x = {par:.1}){}", n + 1, f.tempo, if ok { "" } else { "  <<< RUIM" });
+                ruins += !ok as u32;
+            }
+            Err(e) => { println!("fase {:2}: {e}  <<< RUIM", n + 1); ruins += 1; }
         }
-        assert!(f.meta == f.solucao.len() - 1 && f.meta <= f.limite && f.limite <= 4);
     }
     assert_eq!(ruins, 0);
 }
 
-/// Explora tudo o que dá para alcançar com ecos parados. Devolve se chega à saída e onde dá para parar.
-fn explora(f: &Fase, ecos: &[Trilha]) -> (bool, Vec<[f32; 3]>) {
-    let dirs: Vec<(f32, f32)> = (0..8).map(|k| { let a = k as f32 * 0.7853982; (a.cos(), a.sin()) }).collect();
-    let (mut vistos, mut paradas, mut lugares) = (HashSet::new(), vec![], HashSet::new());
-    let mut borda = vec![Estado::novo(f)];
-    while !borda.is_empty() {
-        let mut nova = vec![];
-        for s in &borda {
-            if s.t + 6 > TICKS { continue; }
-            for d in dirs.iter().chain([&(0.0, 0.0)]) {
-                for pulo in [false, true] {
-                    let mut n = *s;
-                    let mut fim = Fim::Nada;
-                    for _ in 0..6 { fim = n.passo(f, ecos, Entrada { x: d.0, z: d.1, pulo }); if fim != Fim::Nada { break; } }
-                    if fim == Fim::Saida { return (true, paradas); }
-                    let p = n.p;
-                    if (n.chao || fim == Fim::Laser) && lugares.insert(((p[0] * 1.5).round() as i32, (p[1] * 2.0).round() as i32, (p[2] * 1.5).round() as i32)) { paradas.push(p); }
-                    if fim != Fim::Nada { continue; }
-                    let q = |v: f32, k: f32| (v * k).round() as i16;
-                    let anda: [i16; 8] = std::array::from_fn(|i| q(n.anda[i], 3.0));
-                    let chave = (q(p[0], 4.0), q(p[1], 4.0), q(p[2], 4.0), q(n.v[1], 0.4), q(n.v[0], 0.3), q(n.v[2], 0.3), anda, n.canal, [n.timer[0] / 20, n.timer[1] / 20]);
-                    if vistos.insert(chave) { nova.push(n); }
+/// Cada gravação começa 0,5 s depois, e cada espera dura 0,5 s a mais: uma de cada vez e todas juntas.
+#[test]
+fn aguenta_atrasos() {
+    let mais = |a: &Ato| if let Ato::Ate(t) = a { Ato::Ate(t + 0.5) } else { *a };
+    let (mut ruins, mut casos) = (0, 0);
+    for (n, f) in FASES.iter().enumerate() {
+        let base = solucao(f);
+        let mut provas = vec![("todas as esperas".to_string(), base.iter().map(|l| l.iter().map(mais).collect()).collect::<Vec<Vec<Ato>>>())];
+        for k in 0..base.len() {
+            let mut s = base.clone();
+            s[k].insert(0, Ato::Ate(0.5));
+            provas.push((format!("começo da gravação {}", k + 1), s));
+            for i in 0..base[k].len() {
+                if matches!(base[k][i], Ato::Ate(_)) {
+                    let mut s = base.clone();
+                    s[k][i] = mais(&base[k][i]);
+                    provas.push((format!("gravação {}, ato {}", k + 1, i + 1), s));
                 }
             }
         }
-        borda = nova;
+        for (nome, s) in provas {
+            casos += 1;
+            if let Err(e) = resolve(f, &s) { println!("fase {}: atraso em {nome}: {e}", n + 1); ruins += 1; }
+        }
     }
-    (false, paradas)
+    println!("{casos} atrasos testados, {ruins} ruins");
+    assert_eq!(ruins, 0);
 }
 
 #[test]
 fn sem_eco_nao_passa() {
-    let fila = std::sync::atomic::AtomicUsize::new(0);
-    std::thread::scope(|e| {
-        for _ in 0..std::thread::available_parallelism().map_or(4, |n| n.get()) {
-            e.spawn(|| loop {
-                let n = fila.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                let Some(f) = FASES.get(n) else { break };
-                let (passa, p) = explora(f, &[]);
-                println!("fase {}: sem eco passa={passa}, {} lugares", n + 1, p.len());
-                assert!(!passa, "fase {} passa sem eco", n + 1);
-            });
-        }
+    let furos = em_dupla(&escolhidas(), |&n| {
+        let i = std::time::Instant::now();
+        let a = explora(&FASES[n], &[], Malha::Fina);
+        println!("fase {:2}: sem eco passa={}, {} lugares, {:.2?}", n + 1, a.passa, a.paradas.len(), i.elapsed());
+        a.passa.then_some(n + 1)
     });
+    assert!(furos.is_empty(), "passam sem eco: {furos:?}");
 }
 
-/// Com um eco parado a menos que a meta não pode dar. Espalha o trabalho pelos núcleos.
+/// Confere o próprio explorador: com os ecos da solução ele precisa achar a saída sozinho.
+fn acha(m: Malha) {
+    let perdidas = em_dupla(&escolhidas(), |&n| {
+        let f = &FASES[n];
+        let mut ecos = vec![];
+        for a in &f.solucao[..f.meta] { let t = grava(f, &ecos, a).0; ecos.push(t); }
+        let i = std::time::Instant::now();
+        let passa = explora(f, &ecos, m).passa;
+        println!("fase {:2}: achou={passa} em {:.2?}", n + 1, i.elapsed());
+        (!passa).then_some(n + 1)
+    });
+    assert!(perdidas.is_empty(), "o explorador não achou a saída em {perdidas:?}");
+}
 #[test]
-#[ignore]
-fn um_eco_parado_nao_basta() {
-    let so: Option<usize> = std::env::var("FASE").ok().and_then(|v| v.parse().ok());
-    let nucleos = std::thread::available_parallelism().map_or(4, |n| n.get());
-    for (n, f) in FASES.iter().enumerate().filter(|(n, f)| f.meta >= 2 && so.map_or(true, |s| s == n + 1)) {
-        let (_, mut lugares) = explora(f, &[]);
-        // amostra: um lugar a cada casa basta para achar furos
-        let mut ja = HashSet::new();
-        lugares.retain(|p| ja.insert((p[0].round() as i32, p[1].round() as i32, p[2].round() as i32)));
-        let parte = lugares.len().div_ceil(nucleos);
-        let furos: Vec<[f32; 3]> = std::thread::scope(|e| {
-            let t: Vec<_> = lugares.chunks(parte).map(|l| e.spawn(move || l.iter().copied().filter(|p| explora(f, &[vec![Quadro { p: *p, ..Default::default() }]]).0).collect::<Vec<_>>())).collect();
-            t.into_iter().flat_map(|t| t.join().unwrap()).collect()
-        });
-        println!("fase {}: {} lugares, furos {:.2?}", n + 1, lugares.len(), furos);
-    }
+fn malha_grossa_acha_a_saida() { acha(Malha::Grossa) }
+#[test]
+#[ignore = "uns cinco minutos; use FASE=n para uma só"]
+fn malha_fina_acha_a_saida() { acha(Malha::Fina) }
+
+/// dados.js tem um texto para cada fase, com id que não se repete.
+#[test]
+fn textos_acompanham_as_fases() {
+    let t = include_str!("../../dados.js");
+    let ids: Vec<&str> = t.split("{ id: '").skip(1).map(|p| p.split('\'').next().unwrap()).collect();
+    assert_eq!(ids.len(), FASES.len());
+    assert_eq!(ids.iter().collect::<std::collections::HashSet<_>>().len(), ids.len());
+    assert_eq!(t.matches("dicas: [").count(), FASES.len());
 }

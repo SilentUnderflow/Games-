@@ -15,10 +15,18 @@ mod porta {
     fn j() -> &'static mut Jogo { unsafe { (*std::ptr::addr_of_mut!(JOGO)).get_or_insert_with(Jogo::novo) } }
 
     #[no_mangle] pub extern "C" fn iniciar() { j(); }
-    #[no_mangle] pub extern "C" fn carregar(n: u32, demo: u32) { j().carrega(n as usize, demo != 0) }
+    #[no_mangle] pub extern "C" fn carregar(n: u32, demo: u32) { j().abre(n as usize, demo != 0) }
     #[no_mangle] pub extern "C" fn modo(m: u32) { j().modo = m }
     #[no_mangle] pub extern "C" fn area(sobe: f32, alta: f32, larga: f32) { j().area = (sobe, alta, larga) }
-    #[no_mangle] pub extern "C" fn acao(a: u32) { j().acao(a) }
+    #[no_mangle] pub extern "C" fn acao(a: u32) -> u32 { j().acao(a) }
+    /// Voltar e Acelerar, enquanto apertados. Devolve o motivo se não há para onde voltar.
+    #[no_mangle] pub extern "C" fn segura(volta: u32, rapido: u32) -> u32 { j().segura(volta != 0, rapido != 0) }
+    /// Puxa a fita até um passo da gravação; negativo solta.
+    #[no_mangle] pub extern "C" fn arrasta(t: f32) -> u32 { j().arrasta(t) }
+    /// Mostra a solução guardando a partida (1) e volta para ela (0).
+    #[no_mangle] pub extern "C" fn espia(liga: u32) { j().espia(liga != 0) }
+    /// Movimento reduzido.
+    #[no_mangle] pub extern "C" fn calmo(liga: u32) { j().calmo = liga != 0 }
     #[no_mangle] pub extern "C" fn entrada(x: f32, y: f32, pulo: f32) { j().ent = [x, y, pulo] }
     #[no_mangle] pub extern "C" fn mira(liga: u32, x: f32, y: f32) { j().mira = (liga != 0).then_some((x, y)) }
     #[no_mangle] pub extern "C" fn quadro(dt: f32, aspecto: f32) { j().quadro(dt, aspecto) }

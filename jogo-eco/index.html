@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Eco</title>
-<meta name="claude:search" content="Jogo futurista em 3D, em português: um quebra-cabeça de plataforma em que cada gravação de até 15 segundos vira um holograma que repete seus passos. Os ecos seguram portões, servem de degrau e fazem sombra no laser. São 12 fases sobre a água, com azulejos e curvas de concreto, e cada eco acrescenta um instrumento à música. Joga com teclado, mouse ou toque. Também conhecido como time loop puzzle ou jogo de clones.">
+<meta name="claude:search" content="Jogo futurista em 3D, em português: um quebra-cabeça de plataforma em que cada gravação de até 15 segundos vira um holograma que repete seus passos. Dá para voltar o tempo dentro da própria gravação. Os ecos seguram portões, servem de degrau e fazem sombra no laser. São 18 fases sobre a água, com azulejos e curvas de concreto, e cada eco acrescenta um instrumento à música. Joga com teclado, mouse ou toque. Também conhecido como time loop puzzle ou jogo de clones.">
 <meta name="description" content="Grave seus passos e resolva cada fase em parceria com você mesmo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="estilo.css">
@@ -12,6 +12,9 @@
 <path id="i-pulo" d="M5 27h22M16 21V6M9 13l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>
 <path id="i-apaga" d="M12 8L4 16l8 8h16V8zM16 13l6 6M22 13l-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <path id="i-volta" d="M7 9v7h7M8 15a9.500 9.500 0 1 1 1 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="i-tras" d="M15 7v18L4 16zM27 7v18L16 16z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+<path id="i-frente" d="M17 7v18l11-9zM5 7v18l11-9z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+<path id="i-dica" d="M12 24h8M13 28h6M12 20c0-3-4-4-4-9a8 8 0 0 1 16 0c0 5-4 6-4 9z" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <path id="i-cad" d="M7 14h18v14H7zM11 14V9a5 5 0 0 1 10 0v5" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
 </defs></svg>
 <canvas id="tela" aria-label="Cena do jogo"></canvas>
@@ -24,28 +27,41 @@
 </section>
 
 <div id="hud">
-  <header><button id="b-pausa" class="so" aria-label="Pausar"><svg viewBox="0 0 32 32"><use href="#i-pausa"/></svg></button><h2 id="h-nome"></h2><button id="b-som" class="so" aria-label="Desligar o som"></button></header>
+  <header><button id="b-pausa" class="so" aria-label="Pausar" title="Pausar (Esc)"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-pausa"/></svg></button><h2 id="h-nome"></h2><button id="b-dica" title="Dicas (H)"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-dica"/></svg><span>Dica</span></button><button id="b-som" class="so" aria-label="Desligar o som" title="Som (M)"></button></header>
   <p id="h-dica"></p>
   <div id="aviso" role="status"></div>
+  <div id="preso" role="alert"></div>
+  <div id="saidas"><button id="b-preso-volta" class="forte"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-tras"/></svg><span>Voltar um pouco</span><kbd>Q</kbd></button><button id="b-preso-zero"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-volta"/></svg><span>Recomeçar</span><kbd>R</kbd></button></div>
   <div id="mesa">
-    <div id="fita"><div id="pistas"></div><i id="agulha"></i></div>
-    <div id="botoes"><button id="b-eco" class="forte"><i></i><span>Gravar eco</span><kbd>E</kbd></button><div><button id="b-apaga"><svg viewBox="0 0 32 32"><use href="#i-apaga"/></svg><span>Apagar último</span><kbd>Z</kbd></button><button id="b-refaz"><svg viewBox="0 0 32 32"><use href="#i-volta"/></svg><span>Voltar ao zero</span><kbd>R</kbd></button></div></div>
+    <div id="fita" title="Arraste para trás para voltar no tempo"><div id="pistas"></div><i id="agulha"></i></div>
+    <div id="botoes">
+      <button id="b-eco" class="forte"><i></i><span>Gravar eco</span><kbd>E</kbd></button>
+      <button id="b-volta" title="Segure para voltar no tempo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-tras"/></svg><span>Voltar</span><kbd>Q</kbd></button>
+      <button id="b-rapido" title="Segure para o tempo correr"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-frente"/></svg><span>Acelerar</span><kbd>F</kbd></button>
+      <button id="b-apaga" title="Apagar o último eco" aria-label="Apagar o último eco"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-apaga"/></svg><span>Apagar</span><kbd>Z</kbd></button>
+      <button id="b-refaz" title="Recomeçar esta gravação do zero"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-volta"/></svg><span>Do zero</span><kbd>R</kbd></button>
+    </div>
   </div>
-  <div id="toque"><div id="bola" aria-hidden="true"><i></i></div><button id="t-pulo"><svg viewBox="0 0 32 32"><use href="#i-pulo"/></svg>Pular</button></div>
-  <div id="demo"><span>Mostrando uma solução</span><button id="b-fecha">Voltar a jogar</button></div>
+  <div id="toque"><div id="bola" aria-hidden="true"><i></i></div><button id="t-pulo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-pulo"/></svg>Pular</button></div>
+  <div id="demo"><span>Mostrando uma solução</span><button id="b-demo-rapido" title="Segure para o tempo correr (F)"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-frente"/></svg><span>Acelerar</span></button><button id="b-fecha" class="forte">Voltar a jogar</button></div>
 </div>
 
-<section id="p-fases" class="painel"><div class="caixa larga"><h2>Escolha a fase</h2><div id="lista"></div><footer><button class="volta">Voltar</button></footer></div></section>
-<section id="p-pausa" class="painel"><div class="caixa"><h2>Pausa</h2><button class="forte" id="b-segue">Continuar</button><button id="b-limpa">Apagar todos os ecos</button><button id="b-ver">Ver uma solução</button><button id="b-como2">Como jogar</button><button id="b-sair">Sair para o começo</button></div></section>
-<section id="p-fim" class="painel lado"><div class="caixa"><h2 id="f-tit"></h2><ul id="f-marcas"></ul><footer><button id="b-denovo">De novo</button><button class="forte" id="b-prox">Próxima fase</button></footer></div></section>
-<section id="p-como" class="painel"><div class="caixa larga"><h2>Como jogar</h2>
+<section id="p-fases" class="painel" role="dialog" aria-modal="true" aria-labelledby="t-fases"><div class="caixa larga"><header><h2 id="t-fases">Escolha a fase</h2><span id="placar"></span></header><div id="lista"></div><footer><button class="volta">Voltar</button></footer></div></section>
+<section id="p-pausa" class="painel" role="dialog" aria-modal="true" aria-labelledby="t-pausa"><div class="caixa"><h2 id="t-pausa">Pausa</h2><button class="forte" id="b-segue">Continuar</button>
+<div class="dupla"><button id="b-dica2">Dicas</button><button id="b-zero">Recomeçar gravação</button><button id="b-limpa">Apagar todos os ecos</button><button id="b-como2">Como jogar</button><button id="b-fases2">Escolher fase</button><button id="b-sair">Sair para o começo</button></div>
+<fieldset id="o-qualidade"><legend>Qualidade gráfica</legend><label><input type="radio" name="q" value="auto"><span>Auto</span></label><label><input type="radio" name="q" value="alta"><span>Alta</span></label><label><input type="radio" name="q" value="media"><span>Média</span></label><label><input type="radio" name="q" value="leve"><span>Leve</span></label></fieldset>
+<label class="chave"><input type="checkbox" role="switch" id="o-calmo"><span>Reduzir movimento</span></label></div></section>
+<section id="p-dicas" class="painel lado" role="dialog" aria-modal="true" aria-labelledby="t-dicas"><div class="caixa"><h2 id="t-dicas">Dicas</h2><p id="d-intro"></p><ol id="d-lista" aria-live="polite"></ol><p id="d-nota"></p><button id="b-maisdica"></button><button id="b-ver">Ver uma solução</button><footer><button class="volta">Voltar ao jogo</button></footer></div></section>
+<section id="p-fim" class="painel lado" role="dialog" aria-modal="true" aria-labelledby="f-tit"><div class="caixa"><h2 id="f-tit"></h2><ul id="f-marcas"></ul><footer><button id="b-denovo">De novo</button><button class="forte" id="b-prox">Próxima fase</button></footer></div></section>
+<section id="p-como" class="painel" role="dialog" aria-modal="true" aria-labelledby="t-como"><div class="caixa larga"><h2 id="t-como">Como jogar</h2>
 <ol>
 <li><b>Ande e faça uma tarefa.</b> A gravação começa quando você se mexe e dura até 15 segundos.</li>
 <li><b>Grave o eco.</b> O tempo volta ao zero e um holograma repete tudo o que você fez. Quando a gravação dele acaba, ele fica parado no lugar.</li>
 <li><b>Jogue junto.</b> Ecos seguram placas, servem de degrau e fazem sombra no laser. Chegue ao anel laranja.</li>
+<li><b>Errou? Segure Voltar.</b> A gravação anda para trás. Quando você solta, o tempo espera o seu próximo passo. No zero, Voltar reabre o último eco.</li>
 </ol>
-<dl id="teclas"><div><dt>Setas ou WASD</dt><dd>andar</dd></div><div><dt>Espaço</dt><dd>pular</dd></div><div><dt>E</dt><dd>gravar eco</dd></div><div><dt>Z</dt><dd>apagar o último eco</dd></div><div><dt>R</dt><dd>voltar ao zero sem gravar</dd></div><div><dt>Esc</dt><dd>pausar</dd></div></dl>
-<p>No mouse, segure o botão esquerdo para andar até o ponteiro e use o direito para pular. No celular, arraste o dedo na tela para andar e use os botões.</p>
+<dl id="teclas"><div><dt>Setas ou WASD</dt><dd>andar</dd></div><div><dt>Espaço</dt><dd>pular</dd></div><div><dt>E</dt><dd>gravar eco</dd></div><div><dt>Q</dt><dd>segure para voltar</dd></div><div><dt>F</dt><dd>segure para acelerar</dd></div><div><dt>Z</dt><dd>apagar o último eco</dd></div><div><dt>R</dt><dd>recomeçar a gravação</dd></div><div><dt>H</dt><dd>dicas</dd></div><div><dt>Esc</dt><dd>pausar</dd></div></dl>
+<p>No mouse, segure o botão esquerdo para andar até o ponteiro e use o direito para pular. No celular, arraste o dedo na tela para andar e use os botões. Nos dois, também dá para arrastar a fita para trás.</p>
 <footer><button class="forte volta">Entendi</button></footer></div></section>
 <div id="carregando">Preparando a fita…</div>
 <script src="eco.wasm.js"></script><script src="dados.js"></script><script src="som.js"></script><script src="desenho.js"></script><script src="jogo.js"></script>

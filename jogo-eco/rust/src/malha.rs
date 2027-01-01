@@ -18,6 +18,12 @@ pub const AZULEJO: f32 = 1.0;
 pub const PISO: f32 = 2.0;
 pub const LUZ: f32 = 3.0;
 pub const VIDRO: f32 = 4.0;
+/// Fachada com janelas calculadas no desenho; acendem ao anoitecer.
+pub const JANELA: f32 = 5.0;
+/// Friso de luz do cenário, na cor do período.
+pub const FRISO: f32 = 6.0;
+/// Piso de luz da ponte.
+pub const TRAMA: f32 = 7.0;
 
 #[derive(Default)]
 pub struct Malha {
@@ -146,6 +152,36 @@ impl Malha {
                 let d = a + k + 1;
                 self.i.extend([a, d, a + 1, a + 1, d, d + 1]);
             }
+        }
+    }
+    /// Tubo que segue uma linha de pontos no plano xy, com raio por ponto.
+    pub fn tubo(&mut self, pts: &[(f32, f32, f32)], k: u32, c: Cor) {
+        let b = self.v.len() as u32;
+        for (i, &(x, y, r)) in pts.iter().enumerate() {
+            let (a, d) = (pts[i.saturating_sub(1)], pts[(i + 1).min(pts.len() - 1)]);
+            let t = uni([d.0 - a.0, d.1 - a.1, 0.0]);
+            for j in 0..=k {
+                let (s, co) = (j as f32 / k as f32 * std::f32::consts::TAU).sin_cos();
+                let n = [-t[1] * co, t[0] * co, s];
+                self.vert([x + n[0] * r, y + n[1] * r, n[2] * r], n, c, 1.0);
+            }
+        }
+        for i in 0..pts.len() as u32 - 1 {
+            for j in 0..k {
+                let a = b + i * (k + 1) + j;
+                let d = a + k + 1;
+                self.i.extend([a, a + 1, d, a + 1, d + 1, d]);
+            }
+        }
+    }
+    /// Contorno de um polígono (x,z): a figura sem o miolo. `dentro` é a escala do furo.
+    pub fn moldura(&mut self, pts: &[(f32, f32)], dentro: f32, y0: f32, y1: f32, c: Cor) {
+        for k in 0..pts.len() {
+            let (a, b) = (pts[k], pts[(k + 1) % pts.len()]);
+            let f = |p: (f32, f32), y: f32, e: f32| [p.0 * e, y, p.1 * e];
+            self.face(&[f(a, y1, 1.0), f(a, y1, dentro), f(b, y1, dentro), f(b, y1, 1.0)], c);
+            self.face(&[f(a, y0, 1.0), f(a, y1, 1.0), f(b, y1, 1.0), f(b, y0, 1.0)], c);
+            self.face(&[f(b, y0, dentro), f(b, y1, dentro), f(a, y1, dentro), f(a, y0, dentro)], c);
         }
     }
     /// Polígono (x,z) deitado, esticado de y0 a y1.

@@ -11,6 +11,9 @@ const GRAV: f32 = 22.0;
 const PULO: f32 = 7.42; // sobe 1,25
 pub const AGUA: f32 = -3.6;
 const DT: f32 = 1.0 / 60.0;
+const CORTINA: f32 = 2.6; // altura do laser
+/// A sombra perdoa meia casa antes do eco: quem está em cima da cabeça dele nunca encosta na luz.
+const PERDAO: f32 = 0.5;
 
 /// Um instante de uma gravação.
 #[derive(Clone, Copy, Default)]
@@ -53,8 +56,14 @@ pub struct Estado {
 impl Estado {
     pub fn novo(f: &Fase) -> Self {
         let p = [f.inicio.0, f.altura_em(f.inicio.0, f.inicio.1), f.inicio.1];
-        Estado { p, v: [0.0; 3], yaw: 1.57, passo: 0.0, ar: 0.0, chao: true, t: 0, folga: 0, espera: 0, pulo_antes: false,
-            sobre: None, timer: [0; 3], canal: [false; 3], anda: [0.0; 8], eventos: 0 }
+        let mut e = Estado { p, v: [0.0; 3], yaw: 1.57, passo: 0.0, ar: 0.0, chao: true, t: 0, folga: 0, espera: 0, pulo_antes: false,
+            sobre: None, timer: [0; 3], canal: [false; 3], anda: [0.0; 8], eventos: 0 };
+        // o relógio só anda com a pessoa: a fase já aparece com a luz acesa e os invertidos em posição
+        for o in f.objs { if let Obj::Receptor(.., c) = *o { e.canal[c] = true; } }
+        for (k, o) in f.objs.iter().enumerate() {
+            if let Obj::PortaoX(.., c) | Obj::PortaoZ(.., c) | Obj::Elevador(.., c) = *o { if e.vale(c) { e.anda[k] = 1.0; } }
+        }
+        e
     }
     pub fn quadro(&self) -> Quadro {
         Quadro { p: self.p, yaw: self.yaw, passo: self.passo, vel: (self.v[0].powi(2) + self.v[2].powi(2)).sqrt(), ar: self.ar }
@@ -64,13 +73,16 @@ impl Estado {
         (p[0] - x).abs() < 0.5 && (p[2] - z).abs() < 0.5 && (p[1] - y).abs() < 0.12
     }
 
+    /// O canal vale para este objeto? Conta a inversão.
+    pub fn vale(&self, c: usize) -> bool { self.canal[c % NAO] != (c >= NAO) }
+
     /// Topo sólido da casa (x,z), já contando elevador e ponte acesa.
     fn topo(&self, f: &Fase, x: i32, z: i32) -> f32 {
         let mut h = f.altura(x, z);
         for (k, o) in f.objs.iter().enumerate() {
             match *o {
                 Obj::Elevador(ex, ez, a, b, _) if ex as i32 == x && ez as i32 == z => h = h.max(lerp(a, b, self.anda[k])),
-                Obj::Ponte(x0, z0, x1, z1, y, c) if self.canal[c] && x >= x0 && x <= x1 && z >= z0 && z <= z1 => h = h.max(y),
+                Obj::Ponte(x0, z0, x1, z1, y, c) if self.vale(c) && x >= x0 && x <= x1 && z >= z0 && z <= z1 => h = h.max(y),
                 _ => {}
             }
         }
@@ -94,10 +106,22 @@ impl Estado {
         let (a, b) = if em_x { (0.15, l / 2.0) } else { (l / 2.0, 0.15) };
         (p[0] - x).abs() < a + R && (p[2] - z).abs() < b + R
     }
+    /// Fora do mapa ninguém dá a volta por cima da água: portão e laser continuam, invisíveis, além das pontas.
+    /// Sem isso, um pulo da cabeça de um eco contornaria qualquer um deles.
+    fn por_fora(f: &Fase, k: usize, p: V) -> bool {
+        let (w, h) = f.tamanho();
+        let (d, e, a, b, n) = match f.objs[k] {
+            Obj::PortaoX(x, z, l, _) => (p[0] - x, p[2], z - l / 2.0, z + l / 2.0, h),
+            Obj::PortaoZ(x, z, l, _) => (p[2] - z, p[0], x - l / 2.0, x + l / 2.0, w),
+            Obj::Laser(x, z, l, _) | Obj::Receptor(x, z, l, _, _) => (p[0] - x, p[2], z, z + l, h),
+            _ => return false,
+        };
+        d.abs() < 0.15 + R && (e < a.min(-0.8) || e > b.max(n as f32 - 0.2))
+    }
     fn barrado(&self, f: &Fase, p: V) -> bool {
         // degrau de até 0,05 não segura; no elevador em movimento vale um pouco mais
         if self.chao_em(f, p) > p[1] + 0.05 { return true; }
-        (0..f.objs.len()).any(|k| self.anda[k] < 0.5 && Self::no_portao(f, k, p))
+        (0..f.objs.len()).any(|k| self.anda[k] < 0.5 && Self::no_portao(f, k, p) || Self::por_fora(f, k, p))
     }
     fn anda_h(&mut self, f: &Fase, d: V) {
         for e in [0, 2] {
@@ -108,10 +132,11 @@ impl Estado {
         }
     }
 
-    /// Até onde o laser chega, contando os ecos que fazem sombra.
+    /// Até onde o laser chega, contando os ecos que fazem sombra. Faz sombra exatamente quem a luz atingiria:
+    /// assim todo eco que encostou protege, mesmo no meio de um pulo, e ninguém apaga a luz de raspão sem encostar.
     pub fn alcance(f: &Fase, k: usize, corpos: &[V]) -> f32 {
-        let Obj::Laser(x, z, l, y) = f.objs[k] else { return 0.0 };
-        corpos.iter().filter(|c| (c[0] - x).abs() < R + 0.08 && c[1] < y + 0.7 && c[1] + H > y + 0.3 && c[2] > z && c[2] < z + l)
+        let (Obj::Laser(x, z, l, y) | Obj::Receptor(x, z, l, y, _)) = f.objs[k] else { return 0.0 };
+        corpos.iter().filter(|c| (c[0] - x).abs() < R && c[1] < y + CORTINA && c[1] + H > y && c[2] + R > z && c[2] - R < z + l)
             .map(|c| c[2] - R - z).fold(l, f32::min).max(0.0)
     }
 
@@ -120,6 +145,12 @@ impl Estado {
         let antes: [Option<V>; 4] = std::array::from_fn(|i| ecos.get(i).map(|t| em(t, self.t).p));
         self.t += 1;
         let agora: [Option<V>; 4] = std::array::from_fn(|i| ecos.get(i).map(|t| em(t, self.t).p));
+        // no meio de um pulo o eco não sustenta ninguém: senão pular da cabeça dele no alto venceria qualquer muro ou laser.
+        // Parado para sempre, mesmo no ar, ele volta a ser piso.
+        let firme: [bool; 4] = std::array::from_fn(|i| ecos.get(i).is_some_and(|t| self.t + 1 >= t.len() || t[self.t].ar < 0.25));
+
+        // corpos que fazem sombra; quem falta fica longe de tudo
+        let corpos: [V; 4] = agora.map(|p| p.unwrap_or([0.0, VAZIO, 0.0]));
 
         // canais
         let velho = self.canal;
@@ -134,6 +165,18 @@ impl Estado {
                 }
             }
         }
+        for (k, o) in f.objs.iter().enumerate() {
+            match *o {
+                Obj::PlacaDupla(x, z, c) => {
+                    let y = f.altura_em(x, z);
+                    if agora.iter().flatten().chain([&self.p]).filter(|p| Self::pisado(x, z, y, **p)).count() >= 2 { self.canal[c] = true; }
+                }
+                Obj::Receptor(_, _, l, _, c) => {
+                    if Self::alcance(f, k, &corpos) >= l { self.canal[c] = true; }
+                }
+                _ => {}
+            }
+        }
         for c in 0..3 {
             self.canal[c] |= self.timer[c] > 0;
             if self.canal[c] != velho[c] { self.eventos |= if self.canal[c] { ev::LIGA } else { ev::DESLIGA }; }
@@ -144,7 +187,7 @@ impl Estado {
                 Obj::Elevador(_, _, a, b, c) => (c, 1.9 * DT / (b - a)),
                 _ => continue,
             };
-            let novo = (self.anda[k] + if self.canal[c] { v } else { -v }).clamp(0.0, 1.0);
+            let novo = (self.anda[k] + if self.vale(c) { v } else { -v }).clamp(0.0, 1.0);
             // o portão não fecha em cima de ninguém
             if novo < self.anda[k] && Self::no_portao(f, k, self.p) && self.anda[k] >= 0.5 { continue; }
             self.anda[k] = novo;
@@ -152,7 +195,7 @@ impl Estado {
 
         // carona em cima de um eco
         if let Some(i) = self.sobre {
-            if let (Some(a), Some(b)) = (antes[i as usize], agora[i as usize]) {
+            if let (Some(a), Some(b), true) = (antes[i as usize], agora[i as usize], firme[i as usize]) {
                 self.p[1] = b[1] + H;
                 self.anda_h(f, [b[0] - a[0], 0.0, b[2] - a[2]]);
             }
@@ -182,7 +225,8 @@ impl Estado {
             self.eventos |= ev::PULO;
         }
         let y0 = self.p[1];
-        self.v[1] -= GRAV * DT * if self.v[1] > 2.5 && !e.pulo { 2.2 } else { 1.0 };
+        // altura fixa: um toque rápido alcança o mesmo que segurar
+        self.v[1] -= GRAV * DT;
         self.p[1] += self.v[1] * DT;
         let no_ar = !self.chao;
         self.chao = false;
@@ -194,6 +238,7 @@ impl Estado {
             let mut alto = self.p[1].max(if self.chao { g + 0.02 } else { VAZIO });
             for (i, q) in agora.iter().enumerate() {
                 let Some(q) = q else { continue };
+                if !firme[i] { continue; }
                 let y = q[1] + H;
                 if (q[0] - self.p[0]).abs() < 0.46 && (q[2] - self.p[2]).abs() < 0.46 && y0 >= y - 0.06 && self.p[1] <= y && y >= alto {
                     alto = y; self.p[1] = y; self.chao = true; self.sobre = Some(i as u8);
@@ -213,12 +258,11 @@ impl Estado {
         }
 
         if self.p[1] < AGUA { return Fim::Agua; }
-        let corpos: Vec<V> = if f.objs.iter().any(|o| matches!(o, Obj::Laser(..))) { agora.iter().flatten().copied().collect() } else { vec![] };
         for (k, o) in f.objs.iter().enumerate() {
-            if let Obj::Laser(x, z, _, y) = *o {
-                let a = Self::alcance(f, k, &corpos);
-                let p = self.p;
-                if (p[0] - x).abs() < R && p[2] + R > z && p[2] - R < z + a && p[1] < y + 2.6 && p[1] + H > y { return Fim::Laser; }
+            if let Obj::Laser(x, z, l, y) | Obj::Receptor(x, z, l, y, _) = *o {
+                let (a, p) = (Self::alcance(f, k, &corpos), self.p);
+                let a = if a < l { a - PERDAO } else { a };
+                if (p[0] - x).abs() < R && p[2] + R > z && p[2] - R < z + a && p[1] < y + CORTINA && p[1] + H > y { return Fim::Laser; }
             }
         }
         let s = f.saida;
