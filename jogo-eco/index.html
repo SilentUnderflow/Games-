@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Eco</title>
+<meta name="claude:search" content="Jogo futurista em 3D, em português: um quebra-cabeça de plataforma em que cada gravação de até 15 segundos vira um holograma que repete seus passos. Os ecos seguram portões, servem de degrau e fazem sombra no laser. São 12 fases sobre a água, com azulejos e curvas de concreto, e cada eco acrescenta um instrumento à música. Joga com teclado, mouse ou toque. Também conhecido como time loop puzzle ou jogo de clones.">
+<meta name="description" content="Grave seus passos e resolva cada fase em parceria com você mesmo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="estilo.css">
+</head><body data-tela="carrega">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-rolo"><path fill="currentColor" fill-rule="evenodd" d="M16 2a14 14 0 1 0 0 28 14 14 0 0 0 0-28zm0 4.500a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM9.100 18.400a4 4 0 1 1 0 .1zM14.900 21.500a4 4 0 1 1 8 0 4 4 0 0 1-8 0z"/></g>
+<path id="i-pausa" d="M9 6h5v20H9zM18 6h5v20h-5z" fill="currentColor"/>
+<path id="i-pulo" d="M5 27h22M16 21V6M9 13l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="i-apaga" d="M12 8L4 16l8 8h16V8zM16 13l6 6M22 13l-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="i-volta" d="M7 9v7h7M8 15a9.500 9.500 0 1 1 1 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="i-cad" d="M7 14h18v14H7zM11 14V9a5 5 0 0 1 10 0v5" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+</defs></svg>
+<canvas id="tela" aria-label="Cena do jogo"></canvas>
+<div id="varre" aria-hidden="true"></div>
+
+<section id="p-menu">
+  <h1 aria-label="Eco"><span aria-hidden="true">Eco</span><span aria-hidden="true">Eco</span><span aria-hidden="true">Eco</span><span aria-hidden="true">Eco</span><b>Eco</b></h1>
+  <p>Grave seus passos. Resolva cada fase em parceria com você mesmo.</p>
+  <nav><button class="forte" id="b-joga">Jogar</button><button id="b-fases">Escolher fase</button><button id="b-como">Como jogar</button></nav>
+</section>
+
+<div id="hud">
+  <header><button id="b-pausa" class="so" aria-label="Pausar"><svg viewBox="0 0 32 32"><use href="#i-pausa"/></svg></button><h2 id="h-nome"></h2><button id="b-som" class="so" aria-label="Desligar o som"></button></header>
+  <p id="h-dica"></p>
+  <div id="aviso" role="status"></div>
+  <div id="mesa">
+    <div id="fita"><div id="pistas"></div><i id="agulha"></i></div>
+    <div id="botoes"><button id="b-eco" class="forte"><i></i><span>Gravar eco</span><kbd>E</kbd></button><div><button id="b-apaga"><svg viewBox="0 0 32 32"><use href="#i-apaga"/></svg><span>Apagar último</span><kbd>Z</kbd></button><button id="b-refaz"><svg viewBox="0 0 32 32"><use href="#i-volta"/></svg><span>Voltar ao zero</span><kbd>R</kbd></button></div></div>
+  </div>
+  <div id="toque"><div id="bola" aria-hidden="true"><i></i></div><button id="t-pulo"><svg viewBox="0 0 32 32"><use href="#i-pulo"/></svg>Pular</button></div>
+  <div id="demo"><span>Mostrando uma solução</span><button id="b-fecha">Voltar a jogar</button></div>
+</div>
+
+<section id="p-fases" class="painel"><div class="caixa larga"><h2>Escolha a fase</h2><div id="lista"></div><footer><button class="volta">Voltar</button></footer></div></section>
+<section id="p-pausa" class="painel"><div class="caixa"><h2>Pausa</h2><button class="forte" id="b-segue">Continuar</button><button id="b-limpa">Apagar todos os ecos</button><button id="b-ver">Ver uma solução</button><button id="b-como2">Como jogar</button><button id="b-sair">Sair para o começo</button></div></section>
+<section id="p-fim" class="painel lado"><div class="caixa"><h2 id="f-tit"></h2><ul id="f-marcas"></ul><footer><button id="b-denovo">De novo</button><button class="forte" id="b-prox">Próxima fase</button></footer></div></section>
+<section id="p-como" class="painel"><div class="caixa larga"><h2>Como jogar</h2>
+<ol>
+<li><b>Ande e faça uma tarefa.</b> A gravação começa quando você se mexe e dura até 15 segundos.</li>
+<li><b>Grave o eco.</b> O tempo volta ao zero e um holograma repete tudo o que você fez. Quando a gravação dele acaba, ele fica parado no lugar.</li>
+<li><b>Jogue junto.</b> Ecos seguram placas, servem de degrau e fazem sombra no laser. Chegue ao anel laranja.</li>
+</ol>
+<dl id="teclas"><div><dt>Setas ou WASD</dt><dd>andar</dd></div><div><dt>Espaço</dt><dd>pular</dd></div><div><dt>E</dt><dd>gravar eco</dd></div><div><dt>Z</dt><dd>apagar o último eco</dd></div><div><dt>R</dt><dd>voltar ao zero sem gravar</dd></div><div><dt>Esc</dt><dd>pausar</dd></div></dl>
+<p>No mouse, segure o botão esquerdo para andar até o ponteiro e use o direito para pular. No celular, arraste o dedo na tela para andar e use os botões.</p>
+<footer><button class="forte volta">Entendi</button></footer></div></section>
+<div id="carregando">Preparando a fita…</div>
+<script src="eco.wasm.js"></script><script src="dados.js"></script><script src="som.js"></script><script src="desenho.js"></script><script src="jogo.js"></script>
+</body></html>
